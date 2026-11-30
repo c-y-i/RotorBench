@@ -30,7 +30,7 @@ export default function LegalPage() {
           <div className="metric-content">
             <div className="metric-label">No Warranty</div>
             <p className="metric-subtitle" style={{ marginTop: "8px" }}>
-              RotorBench is provided \"as is\" for educational and planning purposes without
+              RotorBench is provided “as is” for educational and planning purposes without
               warranties of any kind, express or implied, including fitness, accuracy, or
               completeness.
             </p>

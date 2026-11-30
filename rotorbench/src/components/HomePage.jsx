@@ -36,8 +36,16 @@ import {
   Zap,
 } from "lucide-react";
 import { PLATFORM_PRESETS } from "../data/platformPresets";
+import { DEFAULT_VIEWER_BACKGROUND, VIEWER_BACKGROUNDS } from "../data/viewerBackgrounds";
+import CylinderCarousel from "./CylinderCarousel";
 const sampleAssembly = `${import.meta.env.BASE_URL}assets/sample_assembly.glb`;
 const BabylonViewer = lazy(() => import("./BabylonViewer"));
+const NO_MODEL_URLS = [];
+const NO_ASSEMBLY_SPEC = {};
+// The sample keeps fixed inputs so the draft's async geometry updates never
+// restart (and drop) the sample load while it is on screen.
+const ORIGIN_POINT = [0, 0, 0];
+const NO_CORNERS = [];
 const TwoDViewer = lazy(() => import("./TwoDViewer"));
 const PLATFORM_FIT_LABELS = {
   verified: "Fit verified",
@@ -126,7 +134,9 @@ export default function HomePage() {
   const [fcMountingPoint, setFcMountingPoint] = useState([0, 0, 0]);
   const [receiverMountingPoint, setReceiverMountingPoint] = useState([0, 0, 0]);
   const [clearedComponents, setClearedComponents] = useState([]);
-  const [backgroundColor, setBackgroundColor] = useState("#2d2d44");
+  const [backgroundColor, setBackgroundColor] = useState(DEFAULT_VIEWER_BACKGROUND);
+  // The Overview opens on the sample assembly; a saved draft is one toggle away.
+  const [previewSource, setPreviewSource] = useState("sample");
   const [previewInView, setPreviewInView] = useState(false);
   const [starterExpanded, setStarterExpanded] = useState(false);
   const viewerContainerRef = useRef(null);
@@ -269,6 +279,8 @@ export default function HomePage() {
     currentBuild.componentIds &&
     Object.values(currentBuild.componentIds).some(Boolean)
   );
+  // The sample is a 3D asset only; the 2D plan always draws the real draft.
+  const showBuild = hasAnySelection && (previewSource === "build" || activeView === "2D");
   const selectedComponentCount = currentBuild?.componentIds
     ? Object.values(currentBuild.componentIds).filter(Boolean).length
     : 0;
@@ -418,370 +430,168 @@ export default function HomePage() {
       ? hardwarePlanState.fcPropellerDirection
       : "props-out";
 
-  return (
-    <div className="app-container">
 
-      <section className="home-intro">
-        <div>
-          <h1><span>Build</span><span>overview</span></h1>
-          <p>Inspect the airframe and the numbers behind your next FPV build.</p>
-        </div>
-        <div className={`build-status ${hasAnalysis ? "is-ready" : hasBuild ? "is-progress" : "is-empty"}`}>
-          <strong>{String(selectedComponentCount).padStart(2, "0")}<span>/07</span></strong>
-          <small>{hasAnalysis ? "Analysis ready" : hasBuild ? "Parts selected" : "Sample airframe"}</small>
-        </div>
-      </section>
+  const flightRef = useRef(null);
+  useEffect(() => {
+    const node = flightRef.current;
+    if (!node) return undefined;
+    let frameId = 0;
+    // Scroll position drives one CSS variable; the plates and the airframe
+    // read it, so the fly-through costs no React renders.
+    const update = () => {
+      frameId = 0;
+      const rect = node.getBoundingClientRect();
+      const travel = Math.max(rect.height - window.innerHeight, 1);
+      const progress = Math.min(Math.max(-rect.top / travel, 0), 1);
+      node.style.setProperty("--p", progress.toFixed(4));
+    };
+    const schedule = () => {
+      if (!frameId) frameId = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
 
-      {!hasAnySelection && (
-        <section className="starter-platforms" aria-labelledby="starter-platforms-title">
-          <div className="starter-platforms-header">
-            <div>
-              <h2 id="starter-platforms-title">Start with a complete platform</h2>
-              <p>Load seven source-backed parts, already aligned in the assembly preview.</p>
-            </div>
-            <span>
-              {starterQuery.trim()
-                ? `${visiblePlatforms.length} of ${PLATFORM_PRESETS.length} source builds`
-                : platformSize === "all"
-                ? verifiedPlatformsOnly
-                  ? `${visiblePlatforms.length} fit-verified source builds`
-                  : `${PLATFORM_PRESETS.length} source builds`
-                : `${visiblePlatforms.length} of ${PLATFORM_PRESETS.length} source builds`}
-            </span>
-          </div>
-          <div className="starter-platform-search">
-            <Search size={17} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Search starter builds"
-              value={starterQuery}
-              onChange={(event) => updateStarterFilters({
-                q: event.target.value,
-              })}
-              placeholder="Search platform, controller, receiver, or frame"
-            />
-            {starterQuery && (
-              <button
-                type="button"
-                aria-label="Clear starter search"
-                onClick={() => updateStarterFilters({ q: null })}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <div
-            className="starter-platform-filters"
-            role="group"
-            aria-label="Filter starter platforms by frame size"
+  const sizeRange = platformSizes.filter((size) => Number.parseFloat(size) < 100);
+  const flightPlates = hasBuild
+    ? [
+      {
+        value: String(selectedComponentCount).padStart(2, "0"),
+        unit: "/07",
+        label: "Parts selected",
+      },
+      {
+        value: hasAnalysis ? analysisResults.performance.thrustToWeightRatio : "—",
+        unit: hasAnalysis ? ":1" : "",
+        label: "Thrust to weight",
+      },
+      {
+        value: hasAnalysis ? analysisResults.flightSimulation.estimatedFlightTime : "—",
+        unit: hasAnalysis ? "min" : "",
+        label: "Estimated flight time",
+      },
+      {
+        value: hasAnalysis ? analysisResults.performance.totalWeight : "—",
+        unit: hasAnalysis ? "g" : "",
+        label: "Planning weight",
+      },
+    ]
+    : [
+      { value: String(PLATFORM_PRESETS.length), unit: "", label: "Source builds" },
+      { value: String(verifiedPlatformCount), unit: "", label: "Fit verified" },
+      { value: "07", unit: "", label: "Parts in every build" },
+      {
+        value: `${sizeRange[0]}–${sizeRange[sizeRange.length - 1]}`,
+        unit: "in",
+        label: "Prop classes",
+      },
+    ];
+
+  const renderPlatform = (preset) => {
+    const size = preset.name.match(/^[\d.]+/)?.[0] || "—";
+    const isWing = preset.airframeShape === "wing";
+    const platformSummary = platformSummaries[preset.id] || {};
+    const platformPropeller = componentsData.propellers.find(
+      (part) => part.id === preset.componentIds.propellerId,
+    );
+    const hasThrustData = (platformPropeller?.thrustData?.length || 0) > 0;
+    const estimatedThrust = platformPropeller?.estimatedFields?.includes("thrustData");
+    const fitStatus = platformSummary.physicalFitStatus || "pending";
+    const geometry = platformGeometryCoverage(preset);
+    const joints = platformAssemblySummaries[preset.id];
+    const thrustLabel = hasThrustData
+      ? estimatedThrust
+        ? "Estimated thrust data"
+        : "Thrust data available"
+      : "Thrust data unavailable";
+    const geometryLabel = geometry.fallbackCount === 0
+      ? `${geometry.total} catalog models`
+      : geometry.catalogModelCount === 0
+        ? `${geometry.total} fallback meshes`
+        : `${geometry.catalogModelCount}/${geometry.total} catalog models`;
+    const jointState = joints.conflictCount
+      ? "conflict"
+      : joints.unknownCount ? "review" : "verified";
+    const jointLabel = joints.conflictCount
+      ? `${joints.conflictCount} joint conflict${joints.conflictCount === 1 ? "" : "s"}`
+      : joints.unknownCount
+        ? `${joints.matchedCount} matched · ${joints.unknownCount} verify`
+        : `${joints.matchedCount} joints matched`;
+    const rawWeight = platformSummary.totalWeight;
+    const rawPrice = platformSummary.totalPrice;
+    const weightLabel = rawWeight != null && Number.isFinite(Number(rawWeight))
+      ? `${Math.round(Number(rawWeight))} g`
+      : "weight unavailable";
+    const priceLabel = rawPrice != null && Number.isFinite(Number(rawPrice))
+      ? `$${Number(rawPrice).toFixed(2)}`
+      : "price unavailable";
+    const statusId = `starter-platform-status-${preset.id}`;
+    return (
+      <button
+        type="button"
+        className="starter-platform-option"
+        aria-label={`Open ${preset.name}`}
+        aria-describedby={statusId}
+        onClick={() => navigate(`/build?preset=${encodeURIComponent(preset.id)}`)}
+      >
+        <span className="starter-platform-size" aria-hidden="true">
+          <strong>{size}</strong>
+          <small>{isWing ? "mm span" : "in props"}</small>
+        </span>
+        <span className="starter-platform-copy">
+          <strong>{preset.name}</strong>
+          <small>{preset.description}</small>
+        </span>
+        <span className="starter-platform-metrics" aria-hidden="true">
+          <span><small>Weight</small>{weightLabel}</span>
+          <span><small>Catalog</small>{priceLabel}</span>
+        </span>
+        <span className="starter-platform-health">
+          <span className={`starter-platform-fit is-${fitStatus}`}>
+            {PLATFORM_FIT_LABELS[fitStatus]}
+          </span>
+          <span
+            className={`starter-platform-joints is-${jointState}`}
+            title="Catalogued interfaces only; not a physical inspection."
           >
-            <span className="starter-platform-filter-label">
-              Frame size
-              <span
-                className="starter-platform-filter-hint"
-                aria-hidden="true"
-              >
-                · swipe
-              </span>
-            </span>
-            {["all", ...platformSizes].map((size) => {
-              const count = size === "all"
-                ? PLATFORM_PRESETS.length
-                : PLATFORM_PRESETS.filter(
-                  (preset) => preset.name.match(/^[\d.]+/)?.[0] === size,
-                ).length;
-              const representative = size === "all"
-                ? null
-                : PLATFORM_PRESETS.find(
-                  (preset) => preset.name.match(/^[\d.]+/)?.[0] === size,
-                );
-              return (
-                <button
-                  key={size}
-                  type="button"
-                  className={`starter-platform-filter ${
-                    platformSize === size ? "is-active" : ""
-                  }`}
-                  aria-pressed={platformSize === size}
-                  onClick={() => updateStarterFilters({ size })}
-                >
-                  {size === "all"
-                    ? "All builds"
-                    : representative?.airframeShape === "wing"
-                      ? `${size} mm wing`
-                      : `${size}-inch builds`}
-                  <small>{count}</small>
-                </button>
-              );
-            })}
-          </div>
-          <div
-            className="starter-platform-filters starter-platform-evidence-filter"
-            role="group"
-            aria-label="Filter starter platforms by fit evidence"
-          >
-            <span className="starter-platform-filter-label">Evidence</span>
-            <button
-              type="button"
-              className={`starter-platform-filter ${
-                verifiedPlatformsOnly ? "is-active" : ""
-              }`}
-              aria-pressed={verifiedPlatformsOnly}
-              onClick={() => updateStarterFilters({
-                fit: verifiedPlatformsOnly ? null : true,
-              })}
-            >
-              Verified only
-              <small>{verifiedPlatformCount}</small>
-            </button>
-          </div>
-          <div className="starter-platform-sort">
-            <label htmlFor="starter-platform-sort">Sort</label>
-            <select
-              id="starter-platform-sort"
-              aria-label="Sort starter builds"
-              value={platformSort}
-              onChange={(event) => updateStarterFilters({
-                sort: event.target.value === "size" ? null : event.target.value,
-              })}
-            >
-              <option value="size">Size · ascending</option>
-              <option value="name">Name · A–Z</option>
-              <option value="weight">Planning weight · low first</option>
-              <option value="price">Catalog price · low first</option>
-            </select>
-          </div>
-          <div
-            id="starter-platform-list"
-            className={`starter-platform-list ${
-              starterExpanded ? "is-mobile-expanded" : ""
+            {jointLabel}
+          </span>
+          <span
+            className={`starter-platform-evidence ${
+              hasThrustData ? "is-estimated" : "is-unavailable"
             }`}
           >
-            {visiblePlatforms.length === 0 && (
-              <div className="starter-platform-empty" role="status">
-                <strong>No starter builds match</strong>
-                <span>Try a platform, controller, receiver, or frame name.</span>
-                <button
-                  type="button"
-                  onClick={() => setSearchParams({}, { replace: true })}
-                >
-                  Reset starter filters
-                </button>
-              </div>
-            )}
-            {visiblePlatforms.map((preset) => {
-              const size = preset.name.match(/^[\d.]+/)?.[0] || "—";
-              const isWing = preset.airframeShape === "wing";
-              const platformSummary = platformSummaries[preset.id] || {};
-              const propeller = componentsData.propellers.find(
-                (part) => part.id === preset.componentIds.propellerId,
-              );
-              const hasThrustData = (propeller?.thrustData?.length || 0) > 0;
-              const estimatedThrust = propeller?.estimatedFields?.includes("thrustData");
-              const fitStatus = platformSummaries[preset.id]?.physicalFitStatus || "pending";
-              const geometry = platformGeometryCoverage(preset);
-              const joints = platformAssemblySummaries[preset.id];
-              const thrustLabel = hasThrustData
-                ? estimatedThrust
-                  ? "Estimated thrust data"
-                  : "Thrust data available"
-                : "Thrust data unavailable";
-              const geometryLabel = geometry.fallbackCount === 0
-                ? `${geometry.total} catalog models`
-                : geometry.catalogModelCount === 0
-                  ? `${geometry.total} fallback meshes`
-                  : `${geometry.catalogModelCount}/${geometry.total} catalog models`;
-              const jointState = joints.conflictCount
-                ? "conflict"
-                : joints.unknownCount ? "review" : "verified";
-              const jointLabel = joints.conflictCount
-                ? `${joints.conflictCount} joint conflict${joints.conflictCount === 1 ? "" : "s"}`
-                : joints.unknownCount
-                  ? `${joints.matchedCount} matched · ${joints.unknownCount} verify`
-                  : `${joints.matchedCount} joints matched`;
-              const rawWeight = platformSummary.totalWeight;
-              const rawPrice = platformSummary.totalPrice;
-              const weightLabel = rawWeight != null && Number.isFinite(Number(rawWeight))
-                ? `${Math.round(Number(rawWeight))} g`
-                : "weight unavailable";
-              const priceLabel = rawPrice != null && Number.isFinite(Number(rawPrice))
-                ? `$${Number(rawPrice).toFixed(2)}`
-                : "price unavailable";
-              const statusId = `starter-platform-status-${preset.id}`;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className="starter-platform-option"
-                  aria-label={`Open ${preset.name}`}
-                  aria-describedby={statusId}
-                  onClick={() => navigate(`/build?preset=${encodeURIComponent(preset.id)}`)}
-                >
-                  <span className="starter-platform-size" aria-hidden="true">
-                    <strong>{size}</strong>
-                    <small>{isWing ? "MM" : "IN"}</small>
-                  </span>
-                  <span className="starter-platform-copy">
-                    <strong>{preset.name}</strong>
-                    <small>{preset.description}</small>
-                    <span className="starter-platform-health">
-                      <span
-                        className={`starter-platform-evidence ${
-                          hasThrustData ? "is-estimated" : "is-unavailable"
-                        }`}
-                      >
-                        {thrustLabel}
-                      </span>
-                      <span className={`starter-platform-fit is-${fitStatus}`}>
-                        {PLATFORM_FIT_LABELS[fitStatus]}
-                      </span>
-                      <span
-                        className={`starter-platform-joints is-${jointState}`}
-                        title="Catalogued interfaces only; not a physical inspection."
-                      >
-                        {jointLabel}
-                      </span>
-                      <span className={`starter-platform-geometry is-${geometry.fallbackCount === 0 ? "catalog" : "fallback"}`}>
-                        {geometryLabel}
-                      </span>
-                      <span className="starter-platform-metric">{weightLabel}</span>
-                      <span className="starter-platform-metric">{priceLabel}</span>
-                    </span>
-                    <span id={statusId} className="visually-hidden">
-                      {thrustLabel}. {PLATFORM_FIT_LABELS[fitStatus]}. {jointLabel}.{" "}
-                      {geometryLabel}. Planning weight {weightLabel}. Catalog total{" "}
-                      {priceLabel}.
-                    </span>
-                  </span>
-                  <span className="starter-platform-action" aria-hidden="true">
-                    <span>7 parts</span>
-                    <ChevronRight size={16} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {visiblePlatforms.length > 5 && (
-            <button
-              type="button"
-              className="starter-platform-expand"
-              aria-expanded={starterExpanded}
-              aria-controls="starter-platform-list"
-              onClick={() => setStarterExpanded((current) => !current)}
-            >
-              <ChevronDown size={16} aria-hidden="true" />
-              {starterExpanded
-                ? "Show fewer builds"
-                : `Show all ${visiblePlatforms.length} builds`}
-            </button>
-          )}
-        </section>
-      )}
+            {thrustLabel}
+          </span>
+          <span className={`starter-platform-geometry is-${geometry.fallbackCount === 0 ? "catalog" : "fallback"}`}>
+            {geometryLabel}
+          </span>
+        </span>
+        <span id={statusId} className="visually-hidden">
+          {thrustLabel}. {PLATFORM_FIT_LABELS[fitStatus]}. {jointLabel}.{" "}
+          {geometryLabel}. Planning weight {weightLabel}. Catalog total{" "}
+          {priceLabel}.
+        </span>
+        <span className="starter-platform-action" aria-hidden="true">
+          <span>Load 7 parts</span>
+          <ChevronRight size={16} />
+        </span>
+      </button>
+    );
+  };
 
-      <div className="home-workspace">
-        <section className="home-preview-panel" aria-label="Build preview">
-          <div className="preview-panel-header">
-            <div>
-              <h2>Airframe preview</h2>
-              <p>{hasBuild ? "Your selected components" : "Sample assembly"}</p>
-            </div>
-            <div className="view-switch-container">
-              <div className="view-switch-track">
-                <div
-                  className="view-switch-slider"
-                  style={{
-                    transform: activeView === "3D" ? "translateX(0%)" : "translateX(100%)",
-                  }}
-                />
-                {["3D", "2D"].map((view) => (
-                  <button
-                    key={view}
-                    className={`view-switch-option ${activeView === view ? "active" : ""}`}
-                    onClick={() => setActiveView(view)}
-                  >
-                    {view}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {hasBuild && (
-            <div className="preview-controls">
-              <div className="preview-controls-heading">
-                <span>Visible components</span>
-                {activeView === "2D" ? (
-                  <span className="preview-controls-scroll-hint" aria-hidden="true">
-                    Swipe layers →
-                  </span>
-                ) : (
-                  <label>
-                    Background
-                    <select
-                      value={backgroundColor}
-                      onChange={(e) => setBackgroundColor(e.target.value)}
-                    >
-                      <option value="#2d2d44">Dark gray</option>
-                      <option value="#111111">Black</option>
-                      <option value="#1a1a2e">Dark blue</option>
-                      <option value="#2c3e50">Slate blue</option>
-                      <option value="#34495e">Charcoal</option>
-                      <option value="#ffffff">White</option>
-                      <option value="#f5f5f5">Light gray</option>
-                      <option value="#e3f2fd">Light blue</option>
-                      <option value="#fff3e0">Light orange</option>
-                      <option value="#f1f8e9">Light green</option>
-                      <option value="#fce4ec">Light pink</option>
-                      <option value="#e8eaf6">Lavender</option>
-                      <option value="#fff9c4">Light yellow</option>
-                      <option value="#e0f2f1">Mint</option>
-                      <option value="#263238">Dark teal</option>
-                      <option value="#3e2723">Dark brown</option>
-                      <option value="#1b5e20">Dark green</option>
-                    </select>
-                  </label>
-                )}
-              </div>
-              <div
-                className="visibility-chip-row"
-                role="group"
-                aria-label="Assembly component visibility"
-                onFocus={revealFocusedTrackControl}
-              >
-                {[
-                  { id: "frame", label: "Frame", Icon: Box },
-                  { id: "motor", label: "Motors", Icon: Cog },
-                  { id: "propeller", label: "Props", Icon: Fan },
-                  { id: "battery", label: "Battery", Icon: BatteryCharging },
-                  { id: "flight_controller", label: "FC", Icon: Cpu },
-                  { id: "esc", label: "ESC", Icon: Zap },
-                  { id: "receiver", label: "RX", Icon: Radio },
-                ].map(({ id, label, Icon }) => {
-                  const isHidden = clearedComponents.includes(id);
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      className={`visibility-chip ${isHidden ? "is-hidden" : ""}`}
-                      aria-pressed={!isHidden}
-                      onClick={() => {
-                        setClearedComponents((prev) =>
-                          isHidden ? prev.filter((c) => c !== id) : [...prev, id],
-                        );
-                      }}
-                    >
-                      <Icon size={14} aria-hidden="true" />
-                      <span>{label}</span>
-                      {isHidden ? <EyeOff size={13} aria-hidden="true" /> : <Eye size={13} aria-hidden="true" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
+  return (
+    <div className="app-container overview">
+      <section className="ov-flight" ref={flightRef} aria-labelledby="overview-title">
+        <div className="ov-stage">
           <div
-            className={`viewer-container ${
+            className={`viewer-container ov-viewer ${
               previewInView ? "is-preview-ready" : "is-preview-pending"
             }`}
             data-testid="home-preview-viewport"
@@ -797,33 +607,35 @@ export default function HomePage() {
                 )}
               >
                 <BabylonViewer
-                modelUrl={!hasAnySelection ? sampleAssembly : null}
-                modelUrls={modelUrls}
-                motorUrl={motorModelUrl}
-                motorMountingPoint={motorMountingPoint}
-                frameCornerPositions={frameCornerPositions}
-                propellerUrl={propellerModelUrl}
-                propellerCWUrl={propellerCWModelUrl}
-                propellerCCWUrl={propellerCCWModelUrl}
-                propellerMountingPoint={propellerMountingPoint}
-                batteryUrl={batteryModelUrl}
-                batteryMountingPoint={batteryMountingPoint}
-                escUrl={escModelUrl}
-                escMountingPoint={escMountingPoint}
-                fcUrl={fcModelUrl}
-                fcMountingPoint={fcMountingPoint}
-                receiverUrl={receiverModelUrl}
-                receiverMountingPoint={receiverMountingPoint}
-                groundClearance={4}
-                autoRotate
-                clearedComponents={clearedComponents}
-                backgroundColor={backgroundColor}
-                assemblySpec={assemblySpec}
-                propellerDirection={assemblyPropellerDirection}
-                estimatedCgMm={centerOfGravityEstimate.cgMm}
-                measuredCgMm={measuredAssemblyCenterOfGravity(
-                  currentBuild?.geometryOverrides,
-                )}
+                  modelUrl={!showBuild ? sampleAssembly : null}
+                  modelUrls={showBuild ? modelUrls : NO_MODEL_URLS}
+                  motorUrl={showBuild ? motorModelUrl : null}
+                  motorMountingPoint={showBuild ? motorMountingPoint : ORIGIN_POINT}
+                  frameCornerPositions={showBuild ? frameCornerPositions : NO_CORNERS}
+                  propellerUrl={showBuild ? propellerModelUrl : null}
+                  propellerCWUrl={showBuild ? propellerCWModelUrl : null}
+                  propellerCCWUrl={showBuild ? propellerCCWModelUrl : null}
+                  propellerMountingPoint={showBuild ? propellerMountingPoint : ORIGIN_POINT}
+                  batteryUrl={showBuild ? batteryModelUrl : null}
+                  batteryMountingPoint={showBuild ? batteryMountingPoint : ORIGIN_POINT}
+                  escUrl={showBuild ? escModelUrl : null}
+                  escMountingPoint={showBuild ? escMountingPoint : ORIGIN_POINT}
+                  fcUrl={showBuild ? fcModelUrl : null}
+                  fcMountingPoint={showBuild ? fcMountingPoint : ORIGIN_POINT}
+                  receiverUrl={showBuild ? receiverModelUrl : null}
+                  receiverMountingPoint={showBuild ? receiverMountingPoint : ORIGIN_POINT}
+                  groundClearance={4}
+                  autoRotate
+                  clearedComponents={clearedComponents}
+                  backgroundColor={
+                    backgroundColor === DEFAULT_VIEWER_BACKGROUND ? "transparent" : backgroundColor
+                  }
+                  assemblySpec={showBuild ? assemblySpec : NO_ASSEMBLY_SPEC}
+                  propellerDirection={assemblyPropellerDirection}
+                  estimatedCgMm={showBuild ? centerOfGravityEstimate.cgMm : null}
+                  measuredCgMm={measuredAssemblyCenterOfGravity(
+                    currentBuild?.geometryOverrides,
+                  )}
                 />
               </Suspense>
             )}
@@ -836,7 +648,7 @@ export default function HomePage() {
                 )}
               >
                 <TwoDViewer
-                  assemblySpec={hasAnySelection ? assemblySpec : null}
+                  assemblySpec={showBuild ? assemblySpec : null}
                   propellerDirection={assemblyPropellerDirection}
                   clearedComponents={clearedComponents}
                   motorOutputByCorner={
@@ -862,108 +674,409 @@ export default function HomePage() {
             )}
           </div>
 
-          <div className="preview-caption">
-            <span>{hasBuild ? "Selected component set" : "Explore the sample, then add your own parts."}</span>
-            <button type="button" onClick={() => navigate("/build?new=1")}>
-              {hasBuild ? "Edit components" : "Start a build"}
-            </button>
+          <div className="ov-tunnel" aria-hidden="true">
+            {flightPlates.map((plate, index) => (
+              <div
+                key={plate.label}
+                className="ov-plate"
+                style={{ "--k": index }}
+              >
+                <strong>
+                  {plate.value}
+                  {plate.unit && <span>{plate.unit}</span>}
+                </strong>
+                <small>{plate.label}</small>
+              </div>
+            ))}
           </div>
-        </section>
 
-        <aside className="home-telemetry" aria-label="Build summary">
-          <div className="telemetry-heading">
+          <header className="ov-title">
+            <h1 id="overview-title">
+              <span>Build</span> <span>overview</span>
+            </h1>
+            <p>Inspect the airframe and the numbers behind your next FPV build.</p>
+            <dl className="ov-readout">
+              {flightPlates.map((plate) => (
+                <div key={plate.label}>
+                  <dt>{plate.label}</dt>
+                  <dd>{plate.value}{plate.unit}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="ov-actions">
+              <button
+                type="button"
+                className="ov-primary"
+                onClick={() => navigate("/build?new=1")}
+              >
+                {hasBuild ? <Edit3 size={18} aria-hidden="true" /> : <Box size={18} aria-hidden="true" />}
+                {hasBuild ? "Edit build" : "New build"}
+              </button>
+              <button
+                type="button"
+                className="ov-secondary"
+                disabled={!hasBuild}
+                onClick={() => navigate("/analysis", { state: { build: currentBuild } })}
+              >
+                <ChartNoAxesCombined size={18} aria-hidden="true" />
+                View analysis
+              </button>
+            </div>
+          </header>
+
+          <div className="ov-dock" aria-label="Build preview" role="group">
+            <div className="ov-dock-head">
+              <span className={`build-status ${hasAnalysis ? "is-ready" : hasBuild ? "is-progress" : "is-empty"}`}>
+                <strong>
+                  {showBuild ? String(selectedComponentCount).padStart(2, "0") : "07"}
+                  <span>/07</span>
+                </strong>
+                <small>{!showBuild ? "Sample assembly" : hasAnalysis ? "Analysis ready" : "Parts selected"}</small>
+              </span>
+              {hasAnySelection && activeView === "3D" && (
+                <div className="ov-source-switch" role="group" aria-label="Preview model">
+                  {[
+                    { id: "sample", label: "Sample" },
+                    { id: "build", label: "My build" },
+                  ].map(({ id, label }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={previewSource === id ? "is-active" : ""}
+                      aria-pressed={previewSource === id}
+                      onClick={() => setPreviewSource(id)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="view-switch-container">
+                <div className="view-switch-track">
+                  <div
+                    className="view-switch-slider"
+                    style={{
+                      transform: activeView === "3D" ? "translateX(0%)" : "translateX(100%)",
+                    }}
+                  />
+                  {["3D", "2D"].map((view) => (
+                    <button
+                      key={view}
+                      type="button"
+                      className={`view-switch-option ${activeView === view ? "active" : ""}`}
+                      aria-pressed={activeView === view}
+                      onClick={() => setActiveView(view)}
+                    >
+                      {view}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {hasBuild && showBuild && (
+              <div className="preview-controls">
+                <div className="preview-controls-heading">
+                  <span>Visible components</span>
+                  {activeView === "2D" ? (
+                    <span className="preview-controls-scroll-hint" aria-hidden="true">
+                      Swipe layers →
+                    </span>
+                  ) : (
+                    <label>
+                      Background
+                      <select
+                        value={backgroundColor}
+                        onChange={(e) => setBackgroundColor(e.target.value)}
+                      >
+                        {VIEWER_BACKGROUNDS.map(({ value, label }) => (
+                          <option key={value} value={value}>{label}</option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </div>
+                <div
+                  className="visibility-chip-row"
+                  role="group"
+                  aria-label="Assembly component visibility"
+                  onFocus={revealFocusedTrackControl}
+                >
+                  {[
+                    { id: "frame", label: "Frame", Icon: Box },
+                    { id: "motor", label: "Motors", Icon: Cog },
+                    { id: "propeller", label: "Props", Icon: Fan },
+                    { id: "battery", label: "Battery", Icon: BatteryCharging },
+                    { id: "flight_controller", label: "FC", Icon: Cpu },
+                    { id: "esc", label: "ESC", Icon: Zap },
+                    { id: "receiver", label: "RX", Icon: Radio },
+                  ].map(({ id, label, Icon }) => {
+                    const isHidden = clearedComponents.includes(id);
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        className={`visibility-chip ${isHidden ? "is-hidden" : ""}`}
+                        aria-pressed={!isHidden}
+                        onClick={() => {
+                          setClearedComponents((prev) =>
+                            isHidden ? prev.filter((c) => c !== id) : [...prev, id],
+                          );
+                        }}
+                      >
+                        <Icon size={14} aria-hidden="true" />
+                        <span>{label}</span>
+                        {isHidden ? <EyeOff size={13} aria-hidden="true" /> : <Eye size={13} aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <span className="ov-scroll-cue" aria-hidden="true">
+            Scroll to fly through
+          </span>
+        </div>
+      </section>
+
+      {!hasAnySelection && (
+        <section className="starter-platforms" aria-labelledby="starter-platforms-title">
+          <div className="starter-platforms-header">
             <div>
-              <h2>Build summary</h2>
-              <p>{hasBuild ? "Live selections" : "Waiting for components"}</p>
+              <h2 id="starter-platforms-title">Start with a complete platform</h2>
+              <p>Load seven source-backed parts, already aligned in the assembly preview.</p>
             </div>
-            <Scale size={24} strokeWidth={1.7} aria-hidden="true" />
+            <span className="starter-platforms-count">
+              {starterQuery.trim()
+                ? `${visiblePlatforms.length} of ${PLATFORM_PRESETS.length} source builds`
+                : platformSize === "all"
+                ? verifiedPlatformsOnly
+                  ? `${visiblePlatforms.length} fit-verified source builds`
+                  : `${PLATFORM_PRESETS.length} source builds`
+                : `${visiblePlatforms.length} of ${PLATFORM_PRESETS.length} source builds`}
+            </span>
           </div>
 
-          <div className="telemetry-kpis">
-            <div className="telemetry-kpi">
-              <span>Thrust / weight</span>
-              <strong>{hasAnalysis ? analysisResults.performance.thrustToWeightRatio : "—"}</strong>
-              <small>Ratio</small>
+          <div className="starter-platform-toolbar">
+            <div className="starter-platform-search">
+              <Search size={17} aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Search starter builds"
+                value={starterQuery}
+                onChange={(event) => updateStarterFilters({
+                  q: event.target.value,
+                })}
+                placeholder="Search platform, controller, receiver, or frame"
+              />
+              {starterQuery && (
+                <button
+                  type="button"
+                  aria-label="Clear starter search"
+                  onClick={() => updateStarterFilters({ q: null })}
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              )}
             </div>
-            <div className="telemetry-kpi">
-              <span>Flight time</span>
-              <strong>{hasAnalysis ? analysisResults.flightSimulation.estimatedFlightTime : "—"}</strong>
-              <small>Minutes</small>
-            </div>
-            <div className="telemetry-kpi telemetry-kpi-wide">
-              <span>Planning weight</span>
-              <strong>{hasAnalysis ? analysisResults.performance.totalWeight : "—"}<small>g</small></strong>
-              <small>Catalog parts + 50 g allowance</small>
+            <div className="starter-platform-sort">
+              <label htmlFor="starter-platform-sort">Sort</label>
+              <select
+                id="starter-platform-sort"
+                aria-label="Sort starter builds"
+                value={platformSort}
+                onChange={(event) => updateStarterFilters({
+                  sort: event.target.value === "size" ? null : event.target.value,
+                })}
+              >
+                <option value="size">Size · ascending</option>
+                <option value="name">Name · A–Z</option>
+                <option value="weight">Planning weight · low first</option>
+                <option value="price">Catalog price · low first</option>
+              </select>
             </div>
           </div>
 
-          <div className="telemetry-list">
-            <div className="telemetry-row">
-              <span className="spec-icon motor-icon"><Cog size={17} aria-hidden="true" /></span>
-              <div><small>Motors</small><strong>{motor?.name || "Not selected"}</strong></div>
+          <div className="starter-platform-filter-row">
+            <div
+              className="starter-platform-filters"
+              role="group"
+              aria-label="Filter starter platforms by frame size"
+            >
+              <span className="starter-platform-filter-label">
+                Frame size
+                <span
+                  className="starter-platform-filter-hint"
+                  aria-hidden="true"
+                >
+                  · swipe
+                </span>
+              </span>
+              {["all", ...platformSizes].map((size) => {
+                const count = size === "all"
+                  ? PLATFORM_PRESETS.length
+                  : PLATFORM_PRESETS.filter(
+                    (preset) => preset.name.match(/^[\d.]+/)?.[0] === size,
+                  ).length;
+                const representative = size === "all"
+                  ? null
+                  : PLATFORM_PRESETS.find(
+                    (preset) => preset.name.match(/^[\d.]+/)?.[0] === size,
+                  );
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    className={`starter-platform-filter ${
+                      platformSize === size ? "is-active" : ""
+                    }`}
+                    aria-pressed={platformSize === size}
+                    onClick={() => updateStarterFilters({ size })}
+                  >
+                    {size === "all"
+                      ? "All builds"
+                      : representative?.airframeShape === "wing"
+                        ? `${size} mm wing`
+                        : `${size}-inch builds`}
+                    <small>{count}</small>
+                  </button>
+                );
+              })}
             </div>
-            <div className="telemetry-row">
-              <span className="spec-icon propeller-icon"><Fan size={17} aria-hidden="true" /></span>
-              <div><small>Propellers</small><strong>{propeller?.name || "Not selected"}</strong></div>
-            </div>
-            <div className="telemetry-row">
-              <span className="spec-icon battery-icon"><BatteryCharging size={17} aria-hidden="true" /></span>
-              <div><small>Battery</small><strong>{battery?.name || "Not selected"}</strong></div>
-            </div>
-            <div className="telemetry-row">
-              <span className="spec-icon fc-icon"><Cpu size={17} aria-hidden="true" /></span>
-              <div><small>Flight controller</small><strong>{fc?.name || "Not selected"}</strong></div>
+            <div
+              className="starter-platform-filters starter-platform-evidence-filter"
+              role="group"
+              aria-label="Filter starter platforms by fit evidence"
+            >
+              <span className="starter-platform-filter-label">Evidence</span>
+              <button
+                type="button"
+                className={`starter-platform-filter ${
+                  verifiedPlatformsOnly ? "is-active" : ""
+                }`}
+                aria-pressed={verifiedPlatformsOnly}
+                onClick={() => updateStarterFilters({
+                  fit: verifiedPlatformsOnly ? null : true,
+                })}
+              >
+                Verified only
+                <small>{verifiedPlatformCount}</small>
+              </button>
             </div>
           </div>
 
-          <div className="telemetry-battery">
+          {visiblePlatforms.length === 0 ? (
+            <div className="starter-platform-empty" role="status">
+              <strong>No starter builds match</strong>
+              <span>Try a platform, controller, receiver, or frame name.</span>
+              <button
+                type="button"
+                onClick={() => setSearchParams({}, { replace: true })}
+              >
+                Reset starter filters
+              </button>
+            </div>
+          ) : (
+            <CylinderCarousel
+              id="starter-platform-list"
+              className={`starter-platform-list ${
+                starterExpanded ? "is-mobile-expanded" : ""
+              }`}
+              label="Source builds"
+              previousLabel="Previous source build"
+              nextLabel="Next source build"
+              items={visiblePlatforms}
+              getKey={(preset) => preset.id}
+              renderItem={renderPlatform}
+              faceWidth={360}
+            />
+          )}
+          {visiblePlatforms.length > 5 && (
+            <button
+              type="button"
+              className="starter-platform-expand"
+              aria-expanded={starterExpanded}
+              aria-controls="starter-platform-list"
+              onClick={() => setStarterExpanded((current) => !current)}
+            >
+              <ChevronDown size={16} aria-hidden="true" />
+              {starterExpanded
+                ? "Show fewer builds"
+                : `Show all ${visiblePlatforms.length} builds`}
+            </button>
+          )}
+        </section>
+      )}
+
+      <section className="home-telemetry" aria-labelledby="build-summary-title">
+        <div className="telemetry-heading">
+          <div>
+            <h2 id="build-summary-title">Build summary</h2>
+            <p>{hasBuild ? "Live selections" : "Waiting for components"}</p>
+          </div>
+          <Scale size={22} strokeWidth={1.7} aria-hidden="true" />
+        </div>
+
+        <div className="telemetry-kpis">
+          <div className="telemetry-kpi">
+            <span>Thrust / weight</span>
+            <strong>{hasAnalysis ? analysisResults.performance.thrustToWeightRatio : "—"}</strong>
+            <small>Ratio</small>
+          </div>
+          <div className="telemetry-kpi">
+            <span>Flight time</span>
+            <strong>{hasAnalysis ? analysisResults.flightSimulation.estimatedFlightTime : "—"}</strong>
+            <small>Minutes</small>
+          </div>
+          <div className="telemetry-kpi">
+            <span>Planning weight</span>
+            <strong>{hasAnalysis ? analysisResults.performance.totalWeight : "—"}<small>g</small></strong>
+            <small>Catalog parts + 50 g allowance</small>
+          </div>
+        </div>
+
+        <div className="telemetry-list">
+          <div className="telemetry-row">
+            <span className="spec-icon motor-icon"><Cog size={17} aria-hidden="true" /></span>
+            <div><small>Motors</small><strong>{motor?.name || "Not selected"}</strong></div>
+          </div>
+          <div className="telemetry-row">
+            <span className="spec-icon propeller-icon"><Fan size={17} aria-hidden="true" /></span>
+            <div><small>Propellers</small><strong>{propeller?.name || "Not selected"}</strong></div>
+          </div>
+          <div className="telemetry-row">
+            <span className="spec-icon battery-icon"><BatteryCharging size={17} aria-hidden="true" /></span>
             <div>
               <small>Battery</small>
-              <strong>{battery ? `${battery.voltage}V / ${battery.capacity}mAh` : "Select a battery"}</strong>
-            </div>
-            <div>
-              <small>Estimated flight</small>
-              <strong>{hasAnalysis ? `${analysisResults.flightSimulation.estimatedFlightTime} min` : "--"}</strong>
+              <strong>{battery ? `${battery.voltage}V / ${battery.capacity}mAh` : "Not selected"}</strong>
             </div>
           </div>
-
-          <div className="telemetry-hardware">
-            <div className="telemetry-hardware-copy">
-              <small>Hardware setup</small>
-              <strong>
-                {fc
-                  ? `${fc.name}${receiver ? ` / ${receiver.name}` : " / No receiver"}`
-                  : "Flight controller and radio not configured"}
-              </strong>
-              <span className={`hardware-plan-status is-${hardwarePlanState.status}`}>
-                {hardwarePlanState.label}
-              </span>
-            </div>
-            <button type="button" onClick={() => navigate("/setup")}>
-              <Settings2 size={15} aria-hidden="true" />
-              Setup
-            </button>
+          <div className="telemetry-row">
+            <span className="spec-icon fc-icon"><Cpu size={17} aria-hidden="true" /></span>
+            <div><small>Flight controller</small><strong>{fc?.name || "Not selected"}</strong></div>
           </div>
-        </aside>
-      </div>
+        </div>
 
-      {/* Bottom Buttons */}
-      <div className="bottom-buttons">
-        <button className="action-btn save" onClick={() => navigate("/build?new=1")}>
-          {hasBuild ? <Edit3 size={18} aria-hidden="true" /> : <Box size={18} aria-hidden="true" />}
-          {hasBuild ? "Edit build" : "New build"}
-        </button>
-        <button
-          className="action-btn analysis"
-          disabled={!hasBuild}
-          onClick={() => navigate("/analysis", { state: { build: currentBuild } })}
-          style={{ opacity: hasBuild ? 1 : 0.5, cursor: hasBuild ? "pointer" : "not-allowed" }}
-        >
-          <ChartNoAxesCombined size={18} aria-hidden="true" />
-          View analysis
-        </button>
-      </div>
-
+        <div className="telemetry-hardware">
+          <div className="telemetry-hardware-copy">
+            <small>Hardware setup</small>
+            <strong>
+              {fc
+                ? `${fc.name}${receiver ? ` / ${receiver.name}` : " / No receiver"}`
+                : "Flight controller and radio not configured"}
+            </strong>
+            <span className={`hardware-plan-status is-${hardwarePlanState.status}`}>
+              {hardwarePlanState.label}
+            </span>
+          </div>
+          <button type="button" onClick={() => navigate("/setup")}>
+            <Settings2 size={15} aria-hidden="true" />
+            Setup
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

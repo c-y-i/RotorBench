@@ -6,7 +6,6 @@ import {
   RadioTower,
   ShieldAlert,
   SlidersHorizontal,
-  UserRound,
 } from "lucide-react";
 import logo from "../assets/logo.png";
 
@@ -15,7 +14,6 @@ const primaryLinks = [
   { to: "/build", label: "Build", icon: SlidersHorizontal },
   { to: "/setup", label: "Setup", icon: RadioTower },
   { to: "/saved", label: "Saved", icon: FolderOpen },
-  { to: "/profile", label: "Profile", icon: UserRound },
 ];
 
 function NavItem({ to, label, icon: Icon, end, compact = false }) {

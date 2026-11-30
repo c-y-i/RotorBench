@@ -229,6 +229,37 @@ export default function PartPicker({
 }) {
   const dialogRef = useRef(null);
   const optionRefs = useRef([]);
+  const resultsRef = useRef(null);
+  const drumFrame = useRef(0);
+
+  // The result list turns like a drum: rows bend away from the reading line
+  // in the middle of the sheet, so the row under the eye is flat and full
+  // strength. It is a scroll-driven transform only; the listbox, its
+  // keyboard model and its order are untouched.
+  const paintDrum = () => {
+    drumFrame.current = 0;
+    const list = resultsRef.current;
+    if (!list) return;
+    const reduce = typeof window.matchMedia === "function"
+      && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const box = list.getBoundingClientRect();
+    const center = box.top + box.height / 2;
+    const half = Math.max(box.height / 2, 1);
+    optionRefs.current.forEach((node) => {
+      if (!node) return;
+      if (reduce) {
+        node.style.removeProperty("--drum");
+        return;
+      }
+      const row = node.getBoundingClientRect();
+      const offset = (row.top + row.height / 2 - center) / half;
+      node.style.setProperty("--drum", Math.max(-1.2, Math.min(1.2, offset)).toFixed(3));
+    });
+  };
+  const scheduleDrum = () => {
+    if (!drumFrame.current) drumFrame.current = requestAnimationFrame(paintDrum);
+  };
+  useEffect(() => () => cancelAnimationFrame(drumFrame.current), []);
   const [query, setQuery] = useState("");
   const [resultFilter, setResultFilter] = useState("all");
   const [facetFilter, setFacetFilter] = useState("all");
@@ -331,6 +362,7 @@ export default function PartPicker({
     setShowSources(false);
     setActiveIndex(0);
     dialogRef.current?.showModal();
+    scheduleDrum();
   };
 
   const resetSearchAndFilters = () => {
@@ -344,6 +376,13 @@ export default function PartPicker({
   useEffect(() => {
     setActiveIndex(0);
   }, [query, resultFilter, facetFilter, sortMode]);
+
+  useEffect(() => {
+    // New results mean new rows under the reading line.
+    if (dialogRef.current?.open) scheduleDrum();
+    // scheduleDrum only reads refs; rankedParts is the real trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rankedParts]);
 
   const closePicker = () => {
     setShowSources(false);
@@ -625,8 +664,10 @@ export default function PartPicker({
             </div>
           ) : (
             <div
+              ref={resultsRef}
               className="part-picker-results"
               role="listbox"
+              onScroll={scheduleDrum}
               aria-label={`${label} options`}
               onKeyDown={handleResultsKeyDown}
             >

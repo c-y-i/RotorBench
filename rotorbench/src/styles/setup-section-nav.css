@@ -11,7 +11,7 @@
 
 .setup-section-nav > span {
   color: var(--ink-soft);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 9px;
   font-weight: 650;
   letter-spacing: 0.06em;
@@ -31,7 +31,7 @@
   background: var(--surface-raised);
   border: 1px solid var(--line-strong);
   border-radius: 4px;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 10px;
   font-weight: 650;
   text-transform: uppercase;

@@ -18,9 +18,6 @@ vi.mock("./components/ComparePage", () => ({
 vi.mock("./components/AnalysisPage", () => ({
   default: () => <div>Analysis</div>,
 }));
-vi.mock("./components/UserProfilePage", () => ({
-  default: () => <div>Profile</div>,
-}));
 vi.mock("./components/SavedConfigsPage", () => ({
   default: () => <div>Saved</div>,
 }));

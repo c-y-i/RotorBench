@@ -121,7 +121,8 @@ test("labels a published footprint when only the board planform is known", () =>
   );
 
   expect(screen.getByText("Footprint only")).toBeInTheDocument();
-  expect(screen.getByText("23.0–31.0 mm")).toBeInTheDocument();
+  // The board stands on the centre plate (arm top 9.75 mm) on 3 mm grommets.
+  expect(screen.getByText("12.8–20.8 mm")).toBeInTheDocument();
 });
 
 test("toggles component visibility through the 3D layer controls", () => {

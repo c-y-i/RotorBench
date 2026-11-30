@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import "../styles/home.css"; 
 import "../styles/saved.css";
 import "../styles/modernization.css";
-import API_BASE from "../config/api";
 import componentsData from "../data/components.json";
 import {
   BatteryCharging,
@@ -106,7 +105,6 @@ export default function SavedConfigsPage() {
 
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
-    const userId = localStorage.getItem("userId");
 
     useEffect(() => {
         if (searchParams.get("compareCurrent") !== "1") return;
@@ -140,7 +138,7 @@ export default function SavedConfigsPage() {
         || `build-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
     );
     const handleDelete = async (id, name) => {
-        if (userId === "leo" || !userId) {
+        {
             const stored = readJsonStorage("offlineBuilds", []);
             const offlineBuilds = Array.isArray(stored) ? stored : [];
             const updated = offlineBuilds.filter((b) => b.id !== id);
@@ -150,24 +148,8 @@ export default function SavedConfigsPage() {
             }
             setItems(updated);
 
-            setMessage({ type: "success", text: `Deleted offline build "${name}".` });
-            setTimeout(() => setMessage({ type: "", text: "" }), 3000);
-            return;
-        }
-
-        try {
-            const res = await fetch(`${API_BASE}/api/builds/${encodeURIComponent(id)}`, {
-                method: "DELETE",
-            });
-            if (!res.ok) throw new Error(await res.text());
-
-            setItems((prev) => prev.filter((it) => it.id !== id));
-
             setMessage({ type: "success", text: `Deleted build "${name}".` });
             setTimeout(() => setMessage({ type: "", text: "" }), 3000);
-        } catch (e) {
-            setMessage({ type: "error", text: `Could not delete build: ${e.message}` });
-            setTimeout(() => setMessage({ type: "", text: "" }), 4000);
         }
     };
 
@@ -175,9 +157,7 @@ export default function SavedConfigsPage() {
         const title = displayName(item);
         const newId = createBuildId();
         const duplicate = cloneBuild(item, newId, `${title} copy`);
-        if (userId) duplicate.userId = userId;
-
-        if (userId === "leo" || !userId) {
+        {
             try {
                 const updated = [duplicate, ...items];
                 if (!writeJsonStorage("offlineBuilds", updated)) {
@@ -197,30 +177,6 @@ export default function SavedConfigsPage() {
             } catch {
                 setTransientMessage("error", "The browser could not store the duplicate.", 4000);
             }
-            return;
-        }
-
-        try {
-            const res = await fetch(`${API_BASE}/api/builds`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(duplicate),
-            });
-            if (!res.ok) throw new Error(await res.text());
-            const saved = await res.json();
-            setItems((current) => [saved, ...current]);
-            const copiedPlans = copyHardwarePlans(item.id, saved.id);
-            const copiedEvidence = copyBenchEvidenceAttachment(item.id, saved.id);
-            setTransientMessage(
-                "success",
-                `Duplicated "${title}"${copiedPlans
-                    ? ` with ${copiedPlans} hardware plan${copiedPlans === 1 ? "" : "s"}`
-                    : ""}${copiedEvidence
-                    ? `${copiedPlans ? " and" : " with"} the imported evidence review`
-                    : ""}.`,
-            );
-        } catch (e) {
-            setTransientMessage("error", `Could not duplicate build: ${e.message}`, 4000);
         }
     };
 
@@ -267,7 +223,7 @@ export default function SavedConfigsPage() {
         }
         const renamed = renameBuild(item, name);
 
-        if (userId === "leo" || !userId) {
+        {
             try {
                 const updated = items.map((build) => build.id === item.id ? renamed : build);
                 if (!writeJsonStorage("offlineBuilds", updated)) {
@@ -279,27 +235,6 @@ export default function SavedConfigsPage() {
             } catch {
                 setTransientMessage("error", "The browser could not save the new name.", 4000);
             }
-            return;
-        }
-
-        try {
-            const res = await fetch(
-                `${API_BASE}/api/builds/${encodeURIComponent(item.id)}`,
-                {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(renamed),
-                },
-            );
-            if (!res.ok) throw new Error(await res.text());
-            const saved = await res.json();
-            setItems((current) =>
-                current.map((build) => build.id === item.id ? saved : build),
-            );
-            cancelRename();
-            setTransientMessage("success", `Renamed build to "${name}".`);
-        } catch (e) {
-            setTransientMessage("error", `Could not rename build: ${e.message}`, 4000);
         }
     };
 
@@ -314,24 +249,11 @@ export default function SavedConfigsPage() {
                 id: createBuildId(),
                 name: `${parsed.name} (imported)`,
             };
-            if (userId) imported.userId = userId;
-
-            if (userId === "leo" || !userId) {
-                const updated = [imported, ...items];
-                if (!writeJsonStorage("offlineBuilds", updated)) {
-                    throw new Error("the browser could not store the imported build");
-                }
-                setItems(updated);
-            } else {
-                const res = await fetch(`${API_BASE}/api/builds`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(imported),
-                });
-                if (!res.ok) throw new Error(await res.text());
-                const saved = await res.json();
-                setItems((current) => [saved, ...current]);
+            const updated = [imported, ...items];
+            if (!writeJsonStorage("offlineBuilds", updated)) {
+                throw new Error("the browser could not store the imported build");
             }
+            setItems(updated);
             setTransientMessage("success", `Imported build sheet "${parsed.name}".`);
         } catch (e) {
             setTransientMessage("error", `Could not import build sheet: ${e.message}`, 5000);
@@ -343,30 +265,16 @@ export default function SavedConfigsPage() {
             setLoading(true);
             setError(null);
             try {
-                // Case 1: User is logged in
-                if (userId && userId !== "leo") {
-                    const res = await fetch(`${API_BASE}/api/builds?userId=${encodeURIComponent(userId)}`);
-                    if (!res.ok) throw new Error(await res.text());
-                    const data = await res.json();
-                    const sorted = (Array.isArray(data) ? data : []).sort((a, b) => {
-                        const ta = new Date(a.updatedAt || a.createdAt || 0).getTime();
-                        const tb = new Date(b.updatedAt || b.createdAt || 0).getTime();
-                        return tb - ta;
-                    });
-                    setItems(sorted);
-                }
-                // Case 2: Not logged in -> Read localStorage
-                else {
-                    const localBuilds = readJsonStorage("offlineBuilds", []);
-                    setItems(Array.isArray(localBuilds) ? localBuilds : []);
-                }
+                // Builds live in this browser; there are no accounts.
+                const localBuilds = readJsonStorage("offlineBuilds", []);
+                setItems(Array.isArray(localBuilds) ? localBuilds : []);
             } catch (e) {
                 setError(e.message || "Failed to load saved builds");
             } finally {
                 setLoading(false);
             }
         })();
-    }, [userId]);
+    }, []);
 
     const filtered = useMemo(() => {
         const term = q.trim().toLowerCase();
@@ -452,15 +360,15 @@ export default function SavedConfigsPage() {
 
     const openWithAnalysis = (build) => {
         // Pass the build directly to /analysis, with subsequent analysis handled uniformly by AnalysisPage.
-        navigate("/analysis", { state: { build, userId } });
+        navigate("/analysis", { state: { build } });
     };
 
     const openWithSetup = (build) => {
-        navigate("/setup", { state: { build, userId } });
+        navigate("/setup", { state: { build } });
     };
 
     const openWithBuild = (build) => {
-        navigate("/build", { state: { build, userId } });
+        navigate("/build", { state: { build } });
     };
 
     const toggleComparison = (id) => {
@@ -542,7 +450,10 @@ export default function SavedConfigsPage() {
                             <option value="price-high">Catalog price · high first</option>
                         </select>
                     </label>
-                    <button className="action-btn analysis" onClick={() => navigate("/build?new=1")}>
+                    <button
+                        className={`action-btn analysis${items.length ? "" : " is-quiet"}`}
+                        onClick={() => navigate("/build?new=1")}
+                    >
                         <Plus size={17} aria-hidden="true" />
                         New build
                     </button>

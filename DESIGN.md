@@ -1,219 +1,185 @@
 ---
 name: RotorBench
-description: A source-backed FPV build and hardware bench workbench.
+description: A source-backed FPV build and hardware bench workbench, cut from one carbon sheet.
 colors:
-  muted-shell: "#d9ddd6"
-  cool-mist: "#cbd7cd"
-  warm-sand: "#ead7c1"
-  work-surface: "#f6f4ed"
-  soft-surface: "#e9e8e0"
-  raised-surface: "#fcfbf6"
-  instrument-ink: "#101816"
-  secondary-ink: "#4a5a55"
-  faint-ink: "#5d6c67"
-  quiet-line: "#c4cac3"
-  strong-line: "#98a49d"
-  bench-teal: "#08736a"
-  deep-teal: "#044e49"
-  pale-teal: "#d2e9e3"
-  signal-lime: "#d5ff4f"
-  signal-lime-deep: "#b7e52d"
-  signal-ink: "#10150e"
-  flight-orange: "#e95418"
-  flight-orange-soft: "#ffeadf"
-  pass-green: "#086b45"
-  caution-orange: "#91400a"
-  failure-red: "#aa252b"
-  sidebar-black: "#0a100f"
-  sidebar-raised: "#17211e"
-  sidebar-text: "#f7f8f1"
-  sidebar-muted: "#91a29d"
+  carbon-0: "#0a0b0d"
+  carbon-1: "#101215"
+  carbon-2: "#16191d"
+  carbon-3: "#1d2126"
+  carbon-4: "#272c33"
+  carbon-5: "#343a43"
+  sidebar-carbon: "#08090b"
+  hairline: "#262a30"
+  hairline-strong: "#3a4049"
+  ash-0: "#ecebe6"
+  ash-1: "#c2c1bb"
+  ash-2: "#94948f"
+  gold: "#e9b641"
+  gold-hover: "#f4c85c"
+  gold-ink: "#15110a"
+  gold-text: "#f4d07a"
+  gold-wash: "#2a2110"
+  gold-line: "#6b5420"
+  violet: "#8f7bff"
+  violet-text: "#c9bfff"
+  violet-wash: "#1e1a3a"
+  violet-line: "#4a3f8c"
+  blue: "#5b95ff"
+  blue-text: "#a9c6ff"
+  blue-wash: "#111d33"
+  blue-line: "#2c4a80"
+  teal: "#3fcdc1"
+  teal-text: "#95e8e0"
+  teal-wash: "#0d2725"
+  teal-line: "#1e5c57"
+  green: "#4cc58f"
+  green-text: "#97e2bf"
+  green-wash: "#0f2619"
+  green-line: "#24563d"
+  amber: "#ffa24a"
+  amber-text: "#ffc792"
+  amber-wash: "#2c1c0c"
+  amber-line: "#6a431d"
+  red: "#ff5f66"
+  red-text: "#ffa3a7"
+  red-wash: "#331315"
+  red-line: "#7a2b30"
 typography:
-  display:
-    fontFamily: "Archivo, Segoe UI, sans-serif"
-    fontSize: "2.25rem"
+  specimen:
+    fontFamily: "Barlow Condensed, Barlow, sans-serif"
+    fontSize: "clamp(150px, 17vw, 300px)"
     fontWeight: 700
-    lineHeight: 1.08
-    letterSpacing: "-0.025em"
+    lineHeight: 0.78
+    letterSpacing: "-0.015em"
+  display:
+    fontFamily: "Barlow Condensed, Barlow, sans-serif"
+    fontSize: "clamp(64px, 7.4vw, 124px)"
+    fontWeight: 700
+    lineHeight: 0.84
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Barlow Condensed, Barlow, sans-serif"
+    fontSize: "clamp(2.4rem, 4.2vw, 3.6rem)"
+    fontWeight: 700
+    lineHeight: 0.88
+    letterSpacing: "-0.005em"
   title:
-    fontFamily: "Archivo, Segoe UI, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 650
-    lineHeight: 1.25
+    fontFamily: "Barlow Condensed, Barlow, sans-serif"
+    fontSize: "1.2rem"
+    fontWeight: 600
+    letterSpacing: "0.02em"
   body:
-    fontFamily: "Archivo, Segoe UI, sans-serif"
-    fontSize: "1rem"
+    fontFamily: "Barlow, Segoe UI, system-ui, sans-serif"
+    fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "IBM Plex Mono, monospace"
-    fontSize: "0.6875rem"
+    fontFamily: "Barlow Condensed, Barlow, sans-serif"
+    fontSize: "13px"
     fontWeight: 600
-    letterSpacing: "0.045em"
+    letterSpacing: "0.14em"
   data:
-    fontFamily: "IBM Plex Mono, monospace"
-    fontSize: "0.8125rem"
-    fontWeight: 600
+    fontFamily: "Martian Mono, ui-monospace, monospace"
+    fontSize: "13px"
+    fontWeight: 500
+    fontFeature: "tnum"
 rounded:
-  control: "7px"
-  card: "10px"
-  panel: "14px"
+  control: "3px"
+  card: "4px"
+  panel: "6px"
 spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "24px"
-  xxl: "32px"
-  section: "48px"
+  "1": "4px"
+  "2": "8px"
+  "3": "12px"
+  "4": "16px"
+  "5": "24px"
+  "6": "32px"
+  "7": "48px"
 components:
   button-primary:
-    backgroundColor: "{colors.signal-lime}"
-    textColor: "{colors.signal-ink}"
+    backgroundColor: "{colors.gold}"
+    textColor: "{colors.gold-ink}"
+    typography: "{typography.label}"
     rounded: "{rounded.control}"
-    height: "44px"
-  button-secondary:
-    backgroundColor: "{colors.raised-surface}"
-    textColor: "{colors.instrument-ink}"
+    padding: "0 22px"
+    height: "50px"
+  button-primary-hover:
+    backgroundColor: "{colors.gold-hover}"
+  button-plate:
+    backgroundColor: "{colors.carbon-2}"
+    textColor: "{colors.ash-0}"
+    typography: "{typography.label}"
     rounded: "{rounded.control}"
+    padding: "0 16px"
     height: "44px"
-  input:
-    backgroundColor: "{colors.raised-surface}"
-    textColor: "{colors.instrument-ink}"
+  nav-item:
+    textColor: "{colors.ash-2}"
+    typography: "{typography.label}"
     rounded: "{rounded.control}"
-    height: "44px"
-  panel:
-    backgroundColor: "{colors.work-surface}"
-    textColor: "{colors.instrument-ink}"
+    padding: "0 12px"
+    height: "46px"
+  nav-item-active:
+    backgroundColor: "{colors.violet-wash}"
+    textColor: "{colors.ash-0}"
+  filter-chip:
+    textColor: "{colors.ash-1}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    padding: "0 12px"
+    height: "38px"
+  filter-chip-active:
+    backgroundColor: "{colors.violet-wash}"
+    textColor: "{colors.violet-text}"
+  input-field:
+    backgroundColor: "{colors.carbon-1}"
+    textColor: "{colors.ash-0}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    height: "46px"
+  source-build-plate:
+    backgroundColor: "{colors.carbon-1}"
+    textColor: "{colors.ash-0}"
+    rounded: "{rounded.panel}"
+    padding: "22px 22px 18px"
+  run-log:
+    backgroundColor: "{colors.carbon-0}"
+    textColor: "{colors.ash-0}"
+    typography: "{typography.data}"
     rounded: "{rounded.panel}"
 ---
 
 # Design System: RotorBench
 
-## Overview
-
-**Creative North Star: "The Flight Bench"**
-
-RotorBench should feel like a well-organized workbench for planning, assembling, and reviewing an FPV aircraft. Instrument panels, compact measurements, and explicit state labels carry the personality. The interface is dense where operators compare data and generous where they must avoid a mistaken hardware action.
-
-The world is matte, technical, and legible rather than decorative. Dark instrument surfaces establish the work area; warm neutral pages keep long forms readable; teal carries configuration identity; signal-lime is reserved for primary action and confirmed active state. Warnings, failures, and imported evidence remain visibly distinct from verified hardware.
-
-**Key Characteristics:**
-- Source-backed data with visible uncertainty
-- Matte flight-bench surfaces and signal-lime actions
-- Archivo for interface voice and IBM Plex Mono for measurements
-- Compact instrument panels, clear sections, and explicit safety boundaries
-- Responsive workbench layouts rather than a fixed phone shell
-
-## Colors
-
-The palette combines warm workshop neutrals with a dark instrument sidebar, restrained teal structure, and a high-visibility lime action signal.
-
-### Primary
-- **Signal Lime** (`#d5ff4f`): Primary actions, active navigation, and deliberate high-attention controls.
-- **Bench Teal** (`#08736a`): Configuration icons, secondary emphasis, and technical section identity.
-
-### Secondary
-- **Flight Orange** (`#e95418`): Review and caution-adjacent emphasis, never the default success color.
-
-### Neutral
-- **Muted Shell** (`#d9ddd6`): Page background.
-- **Work Surface** (`#f6f4ed`): Panels and content surfaces.
-- **Raised Surface** (`#fcfbf6`): Inputs, elevated rows, and readable controls.
-- **Instrument Ink** (`#101816`): Primary text and dark instrument panels.
-- **Secondary Ink** (`#4a5a55`): Explanations and metadata.
-- **Quiet Line** (`#c4cac3`): Standard divider and border.
-- **Sidebar Black** (`#0a100f`): Persistent navigation surface.
-
-**The Signal Rule.** Lime marks action or active state; it is not a decorative accent for every card.
-
-## Typography
-
-**Display Font:** Archivo with Segoe UI fallback  
-**Body Font:** Archivo with Segoe UI fallback  
-**Label/Mono Font:** IBM Plex Mono with system monospace fallback
-
-**Character:** Archivo gives the workbench a compact, contemporary voice. IBM Plex Mono is reserved for measurements, identifiers, command text, parser state, and tabular data.
-
-### Hierarchy
-- **Display** (700, 36px, 1.08): Page titles and operational headings.
-- **Title** (650, 18px, 1.25): Sections and panel headings.
-- **Body** (400, 16px, 1.5): Long explanations and form copy.
-- **Meta** (400, 13px, 1.5): Secondary descriptions.
-- **Label** (600, 11px, uppercase, 0.045em): Instrument labels and compact status keys.
-
-**The Measurement Rule.** Monospace is used when the content is data, a command, or a measured value, not as a generic “technical” costume.
-
-## Layout
-
-The app uses a fixed desktop navigation rail and a fluid content stage capped near 1380px. Main workflows commonly split into a primary work area and a supporting telemetry or summary rail, then collapse to one column on tablet and mobile. Mobile navigation moves to a bottom dock.
-
-Spacing follows a 4/8/12/16/24/32/48 rhythm. Panels use 14px radius, internal spacing from 12–24px, and clear section separation. Controls maintain a 44px minimum height.
-
-## Elevation & Depth
-
-Depth is primarily tonal: warm page surfaces, lighter work surfaces, dark instrument areas, and quiet borders. Soft offset shadows are used sparingly for major raised panels. Inline evidence and configuration blocks use borders and surface tint rather than stacked floating cards.
-
-### Shadow Vocabulary
-- **Card** (`box-shadow: 0 8px 22px rgba(18, 28, 24, 0.07)`): Major workbench panels.
-- **Soft** (`box-shadow: 0 20px 46px rgba(18, 28, 24, 0.12)`): High-level overlays or temporary emphasis.
-
-**The One-Elevation Rule.** A surface declares depth with either a border or a shadow system appropriate to its role; avoid ghost-card combinations that add both without meaning.
-
-## Shapes
-
-Controls use gently squared 7px corners. Cards use 10px and major panels use 14px. Pills and 999px radii are limited to compact status markers, segmented controls, and small chips. Instrument blocks and command surfaces may use tighter 3–5px radii.
-
-## Components
-
-### Buttons
-- **Shape:** compact squared controls, 7px radius, at least 44px high.
-- **Primary:** signal-lime background with signal ink.
-- **Secondary:** raised surface, quiet border, instrument ink.
-- **Hover / Focus:** visible border shift and a clear focus ring; disabled actions lose saturation and use a not-allowed cursor.
-- **Danger:** failure-red treatment only for destructive or explicitly unsafe actions.
-
-### Chips
-- **Style:** compact mono labels with pale tonal backgrounds.
-- **State:** lime for active/primary, pale teal for informational, warm tint for review, red tint for failure.
-
-### Cards / Containers
-- **Corner Style:** 10–14px.
-- **Background:** work or raised surface.
-- **Shadow Strategy:** tonal first; card shadow only for major panels.
-- **Border:** one quiet line around separated work areas.
-- **Internal Padding:** 12–24px based on density.
-
-### Inputs / Fields
-- **Style:** raised warm surface, quiet border, 7px radius, mono values where the field is measured data.
-- **Focus:** strong visible ring and border shift.
-- **Error / Disabled:** explicit text plus tinted state; never color alone.
-
-### Navigation
-- **Style:** dark rail on desktop, lime active block, compact muted labels; bottom dock on mobile with icon and text.
-
-### Evidence Review
-- **Style:** prominent boundary statement, evidence-stage chips, mono facts, line-by-line checks, and separate imported versus verified states.
-
-### Assembly Viewer
-- **Style:** dark instrument stage with controls above or beside the scene and an explicit audit of motor, propeller, stack, and battery placement.
-
-### Measured Geometry
-- **Style:** a collapsed workbench ledger with a pale-teal coverage summary, compact part selector, source label on every field, and IBM Plex Mono values.
-- **Behavior:** one selected part is editable at a time; measurements remain build-local, show catalog provenance, and export as named records rather than silently replacing catalog data.
-- **Controls:** 44px minimum inputs and reset actions, visible focus rings, explicit active-part state, and one-column field layout on narrow screens.
-
-## Do's and Don'ts
-
-### Do:
-- **Do** keep planning, imported evidence, live observation, and hardware verification visibly distinct.
-- **Do** use IBM Plex Mono for measurements, commands, IDs, and parser facts.
-- **Do** retain 44px controls and test 390px and 1440px layouts.
-- **Do** use quiet borders and tonal surfaces before adding shadows.
-
-### Don't:
-- **Don't** turn every section into an identical rounded card.
-- **Don't** use lime as a broad decorative wash.
-- **Don't** present estimated or imported data as manufacturer-verified or hardware-ready.
-- **Don't** hide missing compatibility with a green badge.
-- **Don't** use color without a text label or icon-equivalent cue.
+<!-- impeccable:design-map -->
+Name: RotorBench
+Colors: primary: gold #e9b641; secondary: violet #8f7bff; tertiary: blue #5b95ff; neutral: carbon-0 #0a0b0d; tertiary: teal #3fcdc1; tertiary: green #4cc58f; tertiary: amber #ffa24a (+2 more in the sidecar)
+Fonts: Barlow Condensed (specimen, display, headline, title, label); Barlow (body); Martian Mono (data)
+Spacing: 1 4px, 2 8px, 3 12px, 4 16px, 5 24px, 6 32px, 7 48px
+Radius: control 3px, card 4px, panel 6px
+North Star: "The Carbon Cut-Sheet"
+Rules:
+- The One Gold Rule. Each view gets exactly one gold control: the next action.
+- The One Job Rule. Every anodized hue has one meaning, and it is always paired with a text label.
+- The Mono Is Data Rule. Martian Mono marks a value: a measurement, ID, count or check line.
+- The Specimen Rule. When a single number is the message, set it in condensed 700 at specimen scale with its unit small and in `ash-2`.
+- The Plate Not Shadow Rule. Raise a plate by moving it one step up the carbon ramp or giving it a `hairline-strong` edge, never by adding a drop shadow.
+Elevation:
+- Soft: 0 24px 60px rgba(0,0,0,.55)
+- Card: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 24px rgba(0,0,0,.35)
+- Ground: the viewer ground defaults to carbon-0.
+- Lighting: a hemispheric light at 0.9 with a violet-grey ground colour, a key light at 1.4, and a violet-tinted rim light at 0.7.
+- Dark-material lift: glTF PBR materials darker than a 0.2 albedo luminance are lifted to that floor, with a slight blue bias, so carbon parts read against carbon ground.
+- Procedural parts: PART_COLORS
+Don't:
+- Don't use gold for selection, status, decoration or a second action.
+- Don't add drop shadows or hover lifts to plates.
+- Don't set headings, buttons or prose in Martian Mono.
+- Don't add a second authored motion moment or ambient looping animation.
+- Don't introduce white or light card surfaces, account or profile UI, or rounded pill shapes.
+Do:
+- Do keep exactly one gold control per view, for the next action, and make every other button a carbon plate.
+- Do pair every anodized hue with a text label, and keep each hue to its one job.
+- Do raise plates by carbon step and hairline, using 3/4/6px corners.
+- Do set lone numbers at specimen scale with a small `ash-2` unit, and set values in Martian Mono.
+- (+2 more)
+Full: .impeccable/design-full.md (read a section when you need its detail)

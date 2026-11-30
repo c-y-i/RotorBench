@@ -34,8 +34,8 @@
   border: 1px solid var(--line-strong);
   border-radius: 5px;
   color: var(--ink-soft);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--font-label);
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -63,8 +63,8 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: 5px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--font-label);
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.035em;
   text-transform: uppercase;
@@ -73,13 +73,13 @@
 
 .radio-role-switch button:hover {
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .radio-role-switch button.is-active {
-  color: var(--signal-ink);
-  background: var(--signal);
-  border-color: var(--signal);
+  color: var(--select-text);
+  background: var(--select-wash);
+  border-color: var(--select-line);
 }
 
 .radio-board-legend {
@@ -106,7 +106,7 @@
 
 .radio-board-legend-heading span {
   color: var(--brand-strong);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.055em;
@@ -143,13 +143,13 @@
   grid-row: 1 / 3;
   align-self: center;
   color: var(--ink);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 12px;
 }
 
 .radio-role-legend span {
   color: var(--ink);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 11px;
   font-weight: 600;
 }
@@ -177,7 +177,7 @@
 
 .radio-state-legend dt {
   color: var(--ink-faint);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 11px;
   text-transform: uppercase;
 }
@@ -197,7 +197,7 @@
 
 .radio-board-legend code {
   color: var(--ink);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   overflow-wrap: anywhere;
 }
 
@@ -263,8 +263,8 @@
   gap: 6px;
   min-width: 0;
   color: var(--ink-soft);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--font-label);
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -281,10 +281,10 @@
   min-height: 44px;
   padding: 0 10px;
   color: var(--ink);
-  background: #fffdf8;
+  background: var(--surface-raised);
   border: 1px solid var(--line-strong);
   border-radius: 5px;
-  font-family: "Archivo", sans-serif;
+  font-family: var(--font-ui);
   font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
@@ -293,7 +293,7 @@
 .radio-field select:hover,
 .radio-field input:hover,
 .radio-channel select:hover {
-  border-color: var(--ink);
+  border-color: var(--line-strong);
 }
 
 .radio-field small {
@@ -325,7 +325,7 @@
 
 .radio-target-specific strong {
   color: var(--ink);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 11px;
 }
 
@@ -360,8 +360,8 @@
   border: 1px solid var(--line-strong);
   border-left: 0;
   border-radius: 0 5px 5px 0;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--font-label);
+  font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
   cursor: pointer;
@@ -383,7 +383,7 @@
   color: var(--ink-soft);
   background: var(--surface-soft);
   border-radius: 4px;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 11px;
 }
 
@@ -432,7 +432,7 @@
 
 .radio-timing-heading em {
   color: var(--brand-strong);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 9px;
   font-style: normal;
   font-weight: 650;
@@ -462,15 +462,16 @@
 
 .radio-timing-plan dt {
   color: var(--ink-faint);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  font-family: var(--font-label);
+  font-size: 11px;
   text-transform: uppercase;
+  font-weight: 600;
 }
 
 .radio-timing-plan dd {
   margin: 0;
   color: var(--ink);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 650;
 }
@@ -488,7 +489,7 @@
   align-items: center;
   gap: 5px;
   color: var(--ink-soft);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 9px;
 }
 
@@ -521,10 +522,11 @@
 
 .radio-receiver-band small {
   color: var(--ink-soft);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  font-family: var(--font-label);
+  font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  font-weight: 600;
 }
 
 .radio-receiver-band strong {
@@ -538,8 +540,8 @@
   background: var(--surface-raised);
   border: 1px solid var(--line);
   border-radius: 3px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  font-family: var(--font-label);
+  font-size: 11px;
   font-style: normal;
   font-weight: 650;
   text-transform: uppercase;
@@ -547,23 +549,23 @@
 
 .radio-receiver-band.is-compatible {
   background: var(--brand-soft);
-  border-color: #b7d8d0;
+  border-color: var(--measured-line);
 }
 
 .radio-receiver-band.is-compatible em {
   color: var(--brand-strong);
-  background: #eef8f5;
+  background: var(--surface-raised);
 }
 
 .radio-receiver-band.is-conflict {
-  color: #6e3708;
+  color: var(--warn-text);
   background: var(--accent-soft);
-  border-color: #e9c9ac;
+  border-color: var(--warn-line);
 }
 
 .radio-receiver-band.is-conflict em {
   color: var(--warn);
-  background: #fff8ed;
+  background: var(--surface-raised);
 }
 
 .radio-receiver-band.is-unverified em {
@@ -611,8 +613,8 @@
   background: var(--surface-raised);
   border: 1px solid var(--line-strong);
   border-radius: 5px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  font-family: var(--font-label);
+  font-size: 11px;
   font-weight: 650;
   text-transform: uppercase;
   cursor: pointer;
@@ -696,7 +698,7 @@
 .radio-endpoint-plan > summary small {
   overflow: hidden;
   color: var(--ink-soft);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -705,8 +707,8 @@
 .radio-endpoint-plan > summary > em {
   padding: 4px 6px;
   border-radius: 3px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  font-family: var(--font-label);
+  font-size: 11px;
   font-style: normal;
   font-weight: 650;
   text-transform: uppercase;
@@ -714,7 +716,7 @@
 
 .radio-endpoint-plan > summary > em.is-documented {
   color: var(--ok);
-  background: #e8f5ee;
+  background: var(--surface-raised);
 }
 
 .radio-endpoint-plan > summary > em.is-unverified {
@@ -773,8 +775,8 @@
   background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: 5px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
+  font-family: var(--font-label);
+  font-size: 12px;
   font-weight: 650;
   text-transform: uppercase;
   cursor: pointer;
@@ -841,9 +843,9 @@
   gap: 8px;
   margin-top: 14px;
   padding: 10px 11px;
-  color: #6e3708;
+  color: var(--warn-text);
   background: var(--accent-soft);
-  border: 1px solid #e9c9ac;
+  border: 1px solid var(--warn-line);
   border-radius: 5px;
   font-size: 11px;
   line-height: 1.4;
@@ -852,7 +854,7 @@
 .radio-binding-state.is-staged {
   color: var(--brand-strong);
   background: var(--brand-soft);
-  border-color: #b7d8d0;
+  border-color: var(--measured-line);
 }
 
 .radio-binding-state svg {
@@ -872,7 +874,7 @@
   gap: 4px;
   margin-bottom: 14px;
   padding: 5px;
-  background: var(--ink);
+  background: var(--surface-sunken);
   border-radius: 6px;
 }
 
@@ -886,17 +888,17 @@
 }
 
 .radio-channel-strip .is-mapped {
-  color: var(--signal-ink);
-  background: var(--signal);
+  color: var(--carbon-0);
+  background: var(--ok);
 }
 
 .radio-channel-strip .is-open {
-  color: #aebbb5;
-  background: #1b2421;
+  color: var(--ink);
+  background: var(--surface-sunken);
 }
 
 .radio-channel-strip span {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -918,8 +920,8 @@
 
 .radio-channel > span {
   color: var(--ink-soft);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--font-label);
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.035em;
   text-transform: uppercase;
@@ -941,12 +943,12 @@
   gap: 14px;
   padding: 17px;
   color: var(--sidebar-ink);
-  background: var(--ink);
+  background: var(--surface-sunken);
 }
 
 .radio-plan-panel-heading span {
-  color: #aebbb5;
-  font-family: "IBM Plex Mono", monospace;
+  color: var(--ink);
+  font-family: var(--font-label);
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -954,12 +956,12 @@
 
 .radio-plan-panel-heading h3 {
   margin-top: 3px;
-  color: var(--signal);
+  color: var(--plan-text);
   font-size: 17px;
 }
 
 .radio-plan-panel-heading > svg {
-  color: var(--signal);
+  color: var(--plan-text);
 }
 
 .radio-plan-facts {
@@ -978,10 +980,11 @@
 
 .radio-plan-facts dt {
   color: var(--ink-faint);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--font-label);
+  font-size: 13px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  font-weight: 600;
 }
 
 .radio-plan-facts dd {
@@ -1017,7 +1020,7 @@
 .radio-evidence-boundary.is-matching {
   color: var(--brand-strong);
   background: var(--brand-soft);
-  border-color: #b7d8d0;
+  border-color: var(--measured-line);
 }
 
 .radio-readiness {
@@ -1036,7 +1039,7 @@
 }
 
 .radio-readiness.has-warnings {
-  color: #6e3708;
+  color: var(--warn-text);
 }
 
 .radio-readiness.is-clear {
@@ -1078,15 +1081,15 @@
   background: transparent;
   border: 1px solid var(--line-strong);
   border-radius: 5px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--font-label);
+  font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
   cursor: pointer;
 }
 
 .radio-plan-actions button:hover {
-  border-color: var(--ink);
+  border-color: var(--line-strong);
 }
 
 .radio-plan-actions .radio-primary-action {
@@ -1119,16 +1122,17 @@
 
 .radio-binding-preview > span,
 .radio-binding-preview > small {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--font-label);
+  font-size: 13px;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+  font-weight: 600;
 }
 
 .radio-binding-preview code {
   overflow: hidden;
   color: var(--ink);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
