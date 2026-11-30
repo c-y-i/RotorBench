@@ -1,113 +1,380 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-20T00:00:00.000Z",
+  "generatedAt": "2026-11-30T04:12:48.463Z",
   "title": "Design System: RotorBench",
   "extensions": {
     "colorMeta": {
-      "signal-lime": {
+      "carbon-0": {
+        "role": "neutral",
+        "displayName": "Carbon Ground",
+        "canonical": "#0a0b0d",
+        "tonalRamp": [
+          "#08090b",
+          "#0a0b0d",
+          "#101215",
+          "#16191d",
+          "#1d2126",
+          "#272c33",
+          "#343a43",
+          "#3a4049"
+        ]
+      },
+      "ash-0": {
+        "role": "neutral",
+        "displayName": "Engraved Ash",
+        "canonical": "#ecebe6",
+        "tonalRamp": [
+          "#343a43",
+          "#5d6164",
+          "#868784",
+          "#a1a19c",
+          "#b5b4ae",
+          "#c8c7c1",
+          "#dad9d4",
+          "#ecebe6"
+        ]
+      },
+      "gold": {
         "role": "primary",
-        "displayName": "Signal Lime",
-        "canonical": "#d5ff4f",
-        "tonalRamp": ["#26300a", "#3d4d0d", "#586f13", "#75931d", "#9ac42f", "#d5ff4f", "#e7ff99", "#f6ffd8"]
+        "displayName": "Anodized Gold",
+        "canonical": "#e9b641",
+        "tonalRamp": [
+          "#2a2110",
+          "#4f3e19",
+          "#7d6225",
+          "#c59a38",
+          "#ecbd51",
+          "#f2cc72",
+          "#f5e0ad",
+          "#f7f6f2"
+        ]
       },
-      "muted-shell": {
-        "role": "neutral",
-        "displayName": "Muted Shell",
-        "canonical": "#d9ddd6",
-        "tonalRamp": ["#252a27", "#3d4540", "#59645e", "#78857e", "#a3ada7", "#d9ddd6", "#e8ebe6", "#f8faf7"]
+      "violet": {
+        "role": "secondary",
+        "displayName": "Anodized Violet",
+        "canonical": "#8f7bff",
+        "tonalRamp": [
+          "#1e1a3a",
+          "#372f69",
+          "#54489c",
+          "#7b6ade",
+          "#a08eff",
+          "#c1b5ff",
+          "#ddd7f9",
+          "#f7f6f2"
+        ]
       },
-      "instrument-ink": {
-        "role": "neutral",
-        "displayName": "Instrument Ink",
-        "canonical": "#101816",
-        "tonalRamp": ["#101816", "#1d2b27", "#344740", "#4f665d", "#748b82", "#a2b3ac", "#d3ded9", "#f6faf8"]
+      "blue": {
+        "role": "tertiary",
+        "displayName": "Anodized Blue",
+        "canonical": "#5b95ff",
+        "tonalRamp": [
+          "#111d33",
+          "#20375f",
+          "#335592",
+          "#4e80db",
+          "#71a3ff",
+          "#9ebfff",
+          "#cadbf9",
+          "#f7f6f2"
+        ]
+      },
+      "teal": {
+        "role": "tertiary",
+        "displayName": "Anodized Teal",
+        "canonical": "#3fcdc1",
+        "tonalRamp": [
+          "#0d2725",
+          "#174542",
+          "#236c66",
+          "#36ada3",
+          "#58d5ca",
+          "#89e4dc",
+          "#bfeee8",
+          "#f7f6f2"
+        ]
+      },
+      "green": {
+        "role": "tertiary",
+        "displayName": "Anodized Green (ok)",
+        "canonical": "#4cc58f",
+        "tonalRamp": [
+          "#0f2619",
+          "#1b412e",
+          "#2a6649",
+          "#41a578",
+          "#61cd9d",
+          "#8cdeb8",
+          "#c0ebd5",
+          "#f7f6f2"
+        ]
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Anodized Amber (warn)",
+        "canonical": "#ffa24a",
+        "tonalRamp": [
+          "#2c1c0c",
+          "#4f3216",
+          "#7f5123",
+          "#d4873d",
+          "#ffad5f",
+          "#ffc288",
+          "#fcdbbb",
+          "#f7f6f2"
+        ]
+      },
+      "red": {
+        "role": "tertiary",
+        "displayName": "Anodized Red (conflict)",
+        "canonical": "#ff5f66",
+        "tonalRamp": [
+          "#331315",
+          "#5c2124",
+          "#8d3238",
+          "#d95057",
+          "#ff7279",
+          "#ff999e",
+          "#fcc7c7",
+          "#f7f6f2"
+        ]
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Workbench Display", "purpose": "Page and operational headings." },
-      "data": { "displayName": "Instrument Data", "purpose": "Measurements, commands, IDs, and tabular facts." }
+      "specimen": {
+        "displayName": "Specimen Numerals",
+        "purpose": "Lone spec numbers: fly-through plates, frame size, KPIs."
+      },
+      "display": {
+        "displayName": "Engraved Display",
+        "purpose": "Overview title."
+      },
+      "headline": {
+        "displayName": "Page Headline",
+        "purpose": "Route h1 and page titles."
+      },
+      "title": {
+        "displayName": "Section Title",
+        "purpose": "Route h2, condensed uppercase."
+      },
+      "body": {
+        "displayName": "Barlow Body",
+        "purpose": "Reading copy."
+      },
+      "label": {
+        "displayName": "Engraved Label",
+        "purpose": "Field labels, dt, captions; buttons and nav at 15-17px."
+      },
+      "data": {
+        "displayName": "Martian Mono Data",
+        "purpose": "Values, IDs, counts, run-log lines only."
+      }
     },
+    "textures": [
+      {
+        "name": "twill",
+        "value": "repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px)",
+        "purpose": "3K carbon weave on the ground, rail, and plates (--twill)."
+      }
+    ],
     "shadows": [
-      { "name": "card", "value": "0 8px 22px rgba(18, 28, 24, 0.07)", "purpose": "Major workbench panels." },
-      { "name": "soft", "value": "0 20px 46px rgba(18, 28, 24, 0.12)", "purpose": "High-level overlays or temporary emphasis." }
+      {
+        "name": "soft",
+        "value": "0 24px 60px rgba(0, 0, 0, 0.55)",
+        "purpose": "Transient overlays and dialogs only."
+      },
+      {
+        "name": "card",
+        "value": "0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 24px rgba(0, 0, 0, 0.35)",
+        "purpose": "Legacy plate token; authored carbon surfaces set none."
+      }
     ],
     "motion": [
-      { "name": "state-out", "value": "160ms ease-out", "purpose": "Hover, focus, and small state transitions." }
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All state transitions."
+      },
+      {
+        "name": "state",
+        "value": "160ms",
+        "purpose": "Button colour and border transitions."
+      },
+      {
+        "name": "plate",
+        "value": "180ms",
+        "purpose": "Plate border/background and run-log line opacity."
+      },
+      {
+        "name": "view-switch",
+        "value": "220ms",
+        "purpose": "View-switch slider travel."
+      },
+      {
+        "name": "run-log-step",
+        "value": "110ms",
+        "purpose": "Stagger between run-log line reveals; all shown at once under reduced motion."
+      },
+      {
+        "name": "run-log-pulse",
+        "value": "900ms ease-in-out infinite alternate",
+        "purpose": "Running status light; the only loop; stopped under reduced motion."
+      },
+      {
+        "name": "fly-through",
+        "value": "scroll-driven --p (0-1) over a 280vh track",
+        "purpose": "The one authored motion moment; static stacked layout under reduced motion and at 900px and below."
+      }
     ],
     "breakpoints": [
-      { "name": "mobile", "value": "640px" },
-      { "name": "tablet", "value": "900px" },
-      { "name": "wide", "value": "1180px" }
-    ]
+      {
+        "name": "mobile",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "wide",
+        "value": "1180px"
+      }
+    ],
+    "viewer": {
+      "overviewBackground": "transparent",
+      "defaultBackground": "#0a0b0d",
+      "darkAlbedoFloor": 0.2,
+      "partColors": {
+        "carbon": "#34383f",
+        "carbonEdge": "#5a6069",
+        "standoff": "#7a5cff",
+        "motorBell": "#c8323c",
+        "motorBellAlt": "#2f6fe0",
+        "propCw": "#e9ecef",
+        "propCcw": "#3d8bff",
+        "nut": "#d9a521",
+        "copper": "#c69a4a",
+        "fitOverlay": "#3fcdc1"
+      }
+    }
   },
   "components": [
     {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "High-attention action such as New Build or Open Port.",
-      "html": "<button class=\"ds-btn-primary\">NEW BUILD</button>",
-      "css": ".ds-btn-primary{min-height:44px;padding:0 14px;border:1px solid #d5ff4f;border-radius:7px;background:#d5ff4f;color:#10150e;font:700 11px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:background 160ms ease-out,border-color 160ms ease-out}.ds-btn-primary:hover{background:#b7e52d;border-color:#b7e52d}.ds-btn-primary:focus-visible{outline:3px solid #08736a;outline-offset:2px}"
+      "description": "The single next action in a view; one per view.",
+      "html": "<button class=\"ds-btn-primary\">Start a build</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;color:#15110a;background:#e9b641;border:1px solid #e9b641;border-radius:3px;font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:600;text-transform:uppercase;font-size:17px;letter-spacing:.06em;cursor:pointer;transition:background-color 160ms cubic-bezier(.16,1,.3,1)}.ds-btn-primary:hover{background:#f4c85c}.ds-btn-primary:focus-visible{outline:2px solid #8f7bff;outline-offset:2px}"
     },
     {
-      "name": "Secondary Button",
+      "name": "Plate Button",
       "kind": "button",
-      "refersTo": "button-secondary",
-      "description": "Clear, reversible secondary action.",
-      "html": "<button class=\"ds-btn-secondary\">DOWNLOAD REPORT</button>",
-      "css": ".ds-btn-secondary{min-height:44px;padding:0 14px;border:1px solid #c4cac3;border-radius:7px;background:#fcfbf6;color:#101816;font:700 11px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}.ds-btn-secondary:hover{border-color:#101816}.ds-btn-secondary:focus-visible{outline:3px solid #08736a;outline-offset:2px}"
+      "refersTo": "button-plate",
+      "description": "Every non-primary action: save, order, secondary routes.",
+      "html": "<button class=\"ds-btn-plate\">Save build</button>",
+      "css": ".ds-btn-plate{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;color:#ecebe6;background:#16191d;border:1px solid #3a4049;border-radius:3px;font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:600;text-transform:uppercase;font-size:15px;letter-spacing:.06em;cursor:pointer;transition:color 160ms cubic-bezier(.16,1,.3,1),border-color 160ms cubic-bezier(.16,1,.3,1)}.ds-btn-plate:hover{color:#a9c6ff;border-color:#2c4a80}.ds-btn-plate:focus-visible{outline:2px solid #8f7bff;outline-offset:2px}.ds-btn-plate:disabled{color:#94948f;opacity:.55;cursor:not-allowed}"
     },
     {
-      "name": "Instrument Input",
-      "kind": "input",
-      "refersTo": "input",
-      "description": "Measurement or configuration field.",
-      "html": "<input class=\"ds-input\" value=\"420000\" aria-label=\"Logical baud\">",
-      "css": ".ds-input{min-height:44px;padding:0 10px;border:1px solid #c4cac3;border-radius:7px;background:#fcfbf6;color:#101816;font:600 13px 'IBM Plex Mono',monospace}.ds-input:focus-visible{outline:3px solid rgba(8,115,106,.3);border-color:#08736a}"
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Left rail with engraved indices; violet active state.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-item is-active\" href=\"#\">Overview</a><a class=\"ds-rail-item\" href=\"#\">Build</a><a class=\"ds-rail-item\" href=\"#\">Setup</a><a class=\"ds-rail-item\" href=\"#\">Saved</a></nav>",
+      "css": ".ds-rail{counter-reset:nav;display:grid;gap:2px;width:204px;padding:14px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px),#08090b}.ds-rail-item{counter-increment:nav;display:flex;align-items:center;min-height:46px;padding:0 12px;color:#94948f;border:1px solid transparent;border-radius:3px;font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:600;text-transform:uppercase;font-size:16px;letter-spacing:.06em;text-decoration:none}.ds-rail-item::after{content:counter(nav,decimal-leading-zero);margin-left:auto;color:#343a43;font:500 10px 'Martian Mono',ui-monospace,monospace}.ds-rail-item:hover{color:#ecebe6;background:#16191d}.ds-rail-item.is-active{color:#ecebe6;background:#1e1a3a;border-color:#4a3f8c}.ds-rail-item.is-active::after{color:#c9bfff}.ds-rail-item:focus-visible{outline:2px solid #8f7bff;outline-offset:2px}"
     },
     {
-      "name": "Work Panel",
-      "kind": "card",
-      "refersTo": "panel",
-      "description": "A major planning or analysis surface.",
-      "html": "<section class=\"ds-panel\"><strong>Hardware plan</strong><p>Local configuration, not hardware verification.</p></section>",
-      "css": ".ds-panel{padding:16px;border:1px solid #c4cac3;border-radius:14px;background:#f6f4ed;color:#101816;box-shadow:0 8px 22px rgba(18,28,24,.07)}.ds-panel p{margin:6px 0 0;color:#4a5a55;font:400 13px/1.5 Archivo,sans-serif}"
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip-active",
+      "description": "Source-build filters; violet when active.",
+      "html": "<button class=\"ds-chip is-active\">5 inch <small>12</small></button> <button class=\"ds-chip\">Whoop <small>4</small></button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;color:#c2c1bb;background:transparent;border:1px solid #262a30;border-radius:3px;font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:600;text-transform:uppercase;font-size:15px;letter-spacing:.04em;cursor:pointer}.ds-chip small{color:#94948f;font:11px 'Martian Mono',ui-monospace,monospace}.ds-chip:hover{color:#ecebe6;border-color:#3a4049}.ds-chip.is-active,.ds-chip.is-active small{color:#c9bfff;background:#1e1a3a;border-color:#4a3f8c}.ds-chip:focus-visible{outline:2px solid #8f7bff;outline-offset:2px}"
     },
     {
       "name": "Status Chip",
       "kind": "chip",
-      "description": "Explicit state label using text as well as color.",
-      "html": "<span class=\"ds-chip\">READ-ONLY</span>",
-      "css": ".ds-chip{display:inline-flex;align-items:center;min-height:25px;padding:0 7px;border:1px solid transparent;border-radius:4px;background:#d2e9e3;color:#044e49;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase}"
+      "refersTo": "status-chip",
+      "description": "Provenance and check state: a text label plus its one-job hue.",
+      "html": "<span class=\"ds-status ok\">Verified</span> <span class=\"ds-status measured\">Measured fit</span> <span class=\"ds-status warn\">Review</span> <span class=\"ds-status conflict\">Conflict</span> <span class=\"ds-status plan\">Estimated</span>",
+      "css": ".ds-status{display:inline-block;padding:3px 7px;color:#c2c1bb;border:1px solid #3a4049;border-radius:2px;font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:600;text-transform:uppercase;font-size:12px;letter-spacing:.06em}.ds-status.ok{color:#97e2bf;border-color:#24563d}.ds-status.measured{color:#95e8e0;border-color:#1e5c57}.ds-status.warn{color:#ffc792;border-color:#6a431d}.ds-status.conflict{color:#ffa3a7;border-color:#7a2b30}.ds-status.plan{color:#a9c6ff;border-color:#2c4a80}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Carbon field with a violet focus edge.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search source builds\">",
+      "css": ".ds-input{min-height:46px;padding:0 12px;color:#ecebe6;background:#101215;border:1px solid #262a30;border-radius:3px;font:400 15px 'Barlow','Segoe UI',sans-serif}.ds-input::placeholder{color:#94948f}.ds-input:focus-visible{border-color:#4a3f8c;outline:2px solid #8f7bff;outline-offset:2px}"
+    },
+    {
+      "name": "Source-Build Plate",
+      "kind": "card",
+      "refersTo": "source-build-plate",
+      "description": "One source build cut as a plate; the drum front face gets a violet edge.",
+      "html": "<article class=\"ds-plate\"><div class=\"ds-plate-size\"><strong>5</strong><small>inch</small></div><strong class=\"ds-plate-name\">Freestyle 5</strong><div class=\"ds-plate-metrics\"><span><small>AUW</small>612 g</span><span><small>Cells</small>6S</span></div><span class=\"ds-plate-action\">Load build</span></article>",
+      "css": ".ds-plate{display:grid;gap:16px;width:300px;padding:22px 22px 18px;color:#ecebe6;background:repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px),#101215;border:1px solid #262a30;border-radius:6px;transition:border-color 180ms cubic-bezier(.16,1,.3,1)}.ds-plate:hover{border-color:#3a4049}.ds-plate-size{display:flex;align-items:baseline;gap:10px}.ds-plate-size strong{font:700 104px/.78 'Barlow Condensed',sans-serif;letter-spacing:-.02em}.ds-plate-size small,.ds-plate-metrics small{display:block;color:#94948f;font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:600;text-transform:uppercase;font-size:12px;letter-spacing:.14em}.ds-plate-name{font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:600;text-transform:uppercase;font-size:22px}.ds-plate-metrics{display:grid;grid-template-columns:1fr 1fr;padding-top:12px;border-top:1px solid #262a30;font:15px 'Martian Mono',ui-monospace,monospace}.ds-plate-action{padding-top:12px;border-top:1px solid #262a30;color:#c2c1bb;font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:600;text-transform:uppercase;font-size:15px;letter-spacing:.08em}"
+    },
+    {
+      "name": "Assembly Run Log",
+      "kind": "custom",
+      "refersTo": "run-log",
+      "description": "Sunken log of checks resolving under the 3D viewer.",
+      "html": "<section class=\"ds-log\"><div class=\"ds-log-head\"><i></i><strong>Assembly run</strong><small>2 / 3</small></div><ol><li><span>01</span><b>Motor mounts placed</b><em class=\"ok\">done</em></li><li><span>02</span><b>Stack order</b><em class=\"live\">checking</em></li><li class=\"q\"><span>03</span><b>Prop clearance</b><em>queued</em></li></ol></section>",
+      "css": ".ds-log{width:420px;overflow:hidden;background:#0a0b0d;border:1px solid #262a30;border-radius:6px}.ds-log-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #262a30}.ds-log-head i{width:8px;height:8px;border-radius:50%;background:#3fcdc1;animation:ds-pulse 900ms ease-in-out infinite alternate}.ds-log-head strong{color:#ecebe6;font-family:'Barlow Condensed','Barlow',sans-serif;font-weight:600;text-transform:uppercase;font-size:15px;letter-spacing:.1em}.ds-log-head small{margin-left:auto;color:#94948f;font:12px 'Martian Mono',ui-monospace,monospace}.ds-log ol{margin:0;padding:6px 0;list-style:none}.ds-log li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:5px 14px;font:12px/1.45 'Martian Mono',ui-monospace,monospace}.ds-log li span{color:#94948f}.ds-log li b{color:#ecebe6;font-weight:500}.ds-log em{font-style:normal;color:#94948f}.ds-log em.ok{color:#97e2bf}.ds-log em.live{color:#95e8e0}.ds-log li.q{opacity:.38}@keyframes ds-pulse{from{opacity:.35}to{opacity:1}}@media (prefers-reduced-motion:reduce){.ds-log-head i{animation:none}}"
     }
   ],
   "narrative": {
-    "northStar": "The Flight Bench",
-    "overview": "RotorBench should feel like a well-organized workbench for planning, assembling, and reviewing an FPV aircraft. Instrument panels, compact measurements, and explicit state labels carry the personality.",
+    "northStar": "The Carbon Cut-Sheet",
+    "overview": "The build is a laser-cut sheet of 3K carbon. Every panel is a plate cut from it: near-black twill ground with a faint 45-degree weave, ash-white engraved hairlines and labels, and anodized-aluminium colours that each do exactly one job. The world is dark by construction (`color-scheme: dark`); there is no light theme. White cards on grey are refused.\n\nDensity is a working bench: a left rail, a full-height 3D assembly, a parts manifest, a run log of checks. Display type is condensed and uppercase, set at specimen scale where a number is the point (frame size, prop size, cell count). Data is set in a monospace that reads like engraved part IDs. Depth comes from stacking plates of slightly lighter carbon and from a real 3D scene, not from shadows.\n\nThe app has four destinations: Overview, Build, Setup, Saved. There are no accounts or profiles; builds save only in browser storage, so no surface shows sign-in, avatars, or user identity.",
     "keyCharacteristics": [
-      "Source-backed data with visible uncertainty",
-      "Matte flight-bench surfaces and signal-lime actions",
-      "Archivo for interface voice and IBM Plex Mono for measurements",
-      "Compact instrument panels, clear sections, and explicit safety boundaries",
-      "Responsive workbench layouts rather than a fixed phone shell"
+      "Carbon plates (`carbon-0` to `carbon-5`) on a twill ground; engraved 1px hairlines.",
+      "One colour per job: gold = next action, violet = selection, blue = plan/data, teal = measured/live, green = ok, amber = warn, red = conflict.",
+      "Condensed uppercase display and labels; mono for data only.",
+      "Tight corners (3/4/6px).",
+      "One authored motion moment, the Overview fly-through; everything else moves only when the user moves it."
     ],
     "rules": [
-      { "name": "The Signal Rule", "body": "Lime marks action or active state; it is not a decorative accent for every card.", "section": "colors" },
-      { "name": "The Measurement Rule", "body": "Monospace is used when the content is data, a command, or a measured value, not as a generic technical costume.", "section": "typography" },
-      { "name": "The One-Elevation Rule", "body": "A surface declares depth with either a border or a shadow system appropriate to its role; avoid ghost-card combinations that add both without meaning.", "section": "elevation" }
+      {
+        "name": "The One Gold Rule",
+        "body": "Each view gets exactly one gold control: the next action. Save, order, the global mobile \"new build\" shortcut, and every other button are carbon plates. If two gold controls are visible, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Job Rule",
+        "body": "Every anodized hue has one meaning, and it is always paired with a text label. Never use a status hue for decoration, and never use violet to mean \"ok\" or blue to mean \"selected\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Is Data Rule",
+        "body": "Martian Mono marks a value: a measurement, ID, count or check line. Headings, buttons and sentences never use it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Specimen Rule",
+        "body": "When a single number is the message, set it in condensed 700 at specimen scale with its unit small and in `ash-2`. Never set it as a coloured badge.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plate Not Shadow Rule",
+        "body": "Raise a plate by moving it one step up the carbon ramp or giving it a `hairline-strong` edge, never by adding a drop shadow.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do keep planning, imported evidence, live observation, and hardware verification visibly distinct.",
-      "Do use IBM Plex Mono for measurements, commands, IDs, and parser facts.",
-      "Do retain 44px controls and test 390px and 1440px layouts.",
-      "Do use quiet borders and tonal surfaces before adding shadows."
+      "Do keep exactly one gold control per view, for the next action, and make every other button a carbon plate.",
+      "Do pair every anodized hue with a text label, and keep each hue to its one job.",
+      "Do raise plates by carbon step and hairline, using 3/4/6px corners.",
+      "Do set lone numbers at specimen scale with a small `ash-2` unit, and set values in Martian Mono.",
+      "Do give every motion a flat or static fallback under `prefers-reduced-motion` and at 900px and below.",
+      "Do let the 3D ground be transparent on the Overview so the plates and twill read behind the airframe."
     ],
     "donts": [
-      "Don't turn every section into an identical rounded card.",
-      "Don't use lime as a broad decorative wash.",
-      "Don't present estimated or imported data as manufacturer-verified or hardware-ready.",
-      "Don't hide missing compatibility with a green badge.",
-      "Don't use color without a text label or icon-equivalent cue."
+      "Don't use gold for selection, status, decoration or a second action. Selection is violet.",
+      "Don't add drop shadows or hover lifts to plates. Shadows are for transient overlays only.",
+      "Don't set headings, buttons or prose in Martian Mono.",
+      "Don't add a second authored motion moment or ambient looping animation. The run-log light is the only pulse.",
+      "Don't introduce white or light card surfaces, account or profile UI, or rounded pill shapes."
     ]
   }
 }

@@ -28,7 +28,6 @@ from models.components import (
     Propeller,
     Receiver,
 )
-from models.user import UserProfile
 from settings import settings
 from utils.build_analysis import analyze_build
 from utils.component_data import (
@@ -49,7 +48,6 @@ from utils.component_data import (
 from utils.data_migration import migrate_legacy_data_if_needed
 from utils.data_paths import ensure_runtime_data_files
 from utils.model_converter import ModelConverter
-from utils.user_data import delete_user, get_user, list_users, save_user
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -310,78 +308,6 @@ async def analyze_saved_build(build_id: str):
         raise HTTPException(status_code=500, detail="Failed to hydrate build")
 
     return analyze_build(hydrated)
-
-
-# ---------------------------
-# User endpoints
-# ---------------------------
-
-@app.get("/api/users", response_model=List[UserProfile])
-async def api_list_users():
-    return list_users()
-
-
-@app.get("/api/users/{user_id}", response_model=UserProfile)
-async def api_get_user(user_id: str):
-    user = get_user(user_id)
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    return user
-
-
-@app.post("/api/users")
-async def api_create_or_login_user(profile: UserProfile):
-    if not profile.email:
-        raise HTTPException(status_code=400, detail="Email is required")
-
-    users = list_users()
-    now = datetime.now(timezone.utc)
-
-    existing_user = next((u for u in users if u.email == profile.email), None)
-    if existing_user:
-        existing_user.updated_at = now
-        save_user(existing_user)
-        return {"user": existing_user, "isNew": False}
-
-    if not profile.display_name or profile.display_name.strip() == "":
-        import random
-        import string
-
-        random_suffix = "".join(random.choices(string.ascii_uppercase + string.digits, k=4))
-        profile.display_name = f"User_{random_suffix}"
-
-    profile.id = profile.id or str(uuid.uuid4())
-    profile.created_at = profile.created_at or now
-    profile.updated_at = now
-
-    if not save_user(profile):
-        raise HTTPException(status_code=500, detail="Failed to save user")
-
-    return {"user": profile, "isNew": True}
-
-
-@app.put("/api/users/{user_id}", response_model=UserProfile)
-async def api_update_user(user_id: str, profile: UserProfile):
-    if profile.id and user_id != profile.id:
-        raise HTTPException(status_code=400, detail="User ID mismatch")
-
-    existing = get_user(user_id)
-    now = datetime.now(timezone.utc)
-
-    profile.id = user_id
-    profile.created_at = profile.created_at or (existing.created_at if existing else now)
-    profile.updated_at = now
-
-    if not save_user(profile):
-        raise HTTPException(status_code=500, detail="Failed to update user")
-    return profile
-
-
-@app.delete("/api/users/{user_id}")
-async def api_delete_user(user_id: str):
-    if not delete_user(user_id):
-        raise HTTPException(status_code=404, detail="User not found")
-    return {"message": "User deleted successfully"}
 
 
 # ---------------------------

@@ -9,7 +9,7 @@
   background: var(--surface-raised);
   border: 1px solid var(--line);
   border-radius: 5px;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -29,8 +29,7 @@
 
 .analysis-report {
   display: grid;
-  grid-template-areas:
-    "summary summary"
+  grid-template-areas: "summary summary"
     "hardware hardware"
     "metrics components"
     "flight components"
@@ -49,8 +48,8 @@
   grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(120px, 0.55fr));
   overflow: hidden;
   color: var(--sidebar-ink);
-  background: var(--ink);
-  border: 1px solid var(--ink);
+  background: var(--surface-sunken);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
 }
 
@@ -68,33 +67,33 @@
 
 .analysis-summary-verdict span,
 .analysis-summary-stat span {
-  color: #aebbb5;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .analysis-summary-verdict strong {
-  color: var(--signal);
+  color: var(--plan-text);
   font-size: 28px;
   line-height: 1;
 }
 
 .analysis-summary-verdict small {
   max-width: 34ch;
-  color: #aebbb5;
+  color: var(--ink);
   font-size: 11px;
 }
 
 .analysis-summary-stat {
-  border-inline-start: 1px solid #35413d;
+  border-inline-start: 1px solid var(--line-strong);
 }
 
 .analysis-summary-stat strong {
-  color: var(--signal);
-  font-family: "IBM Plex Mono", monospace;
+  color: var(--plan-text);
+  font-family: var(--font-data);
   font-size: 26px;
   font-weight: 500;
   line-height: 1.15;
@@ -103,7 +102,7 @@
 
 .analysis-summary-stat strong small {
   margin-inline-start: 3px;
-  color: #b7c3bd;
+  color: var(--ink);
   font-size: 11px;
 }
 
@@ -122,13 +121,13 @@
 
 .analysis-hardware-context.is-review,
 .analysis-hardware-context.is-partial {
-  background: #fff5eb;
-  border-color: #e4bd99;
+  background: var(--surface-raised);
+  border-color: var(--warn-line);
 }
 
 .analysis-hardware-context.is-blocked {
-  background: #fff1f0;
-  border-color: #dfb2b2;
+  background: var(--danger-wash);
+  border-color: var(--danger-line);
 }
 
 .analysis-hardware-icon {
@@ -153,8 +152,8 @@
 .analysis-hardware-facts dt,
 .analysis-hardware-state > span {
   color: var(--ink-soft);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8px;
+  font-family: var(--font-label);
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.045em;
   text-transform: uppercase;
@@ -191,7 +190,7 @@
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--ink);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 9px;
 }
 
@@ -244,15 +243,15 @@
   background: var(--surface-soft);
   border: 1px solid var(--line);
   border-radius: 4px;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 10px;
   line-height: 1.35;
 }
 
 .analysis-evidence-state.is-current-plan {
   color: var(--ok);
-  background: #e8f5ee;
-  border-color: #b8ddc8;
+  background: var(--surface-raised);
+  border-color: var(--ok-line);
 }
 
 .analysis-evidence-state.is-review,
@@ -264,10 +263,11 @@
 
 .analysis-hardware-state strong {
   color: var(--brand-strong);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  font-family: var(--font-label);
+  font-size: 11px;
   letter-spacing: 0.035em;
   text-transform: uppercase;
+  font-weight: 600;
 }
 
 .analysis-hardware-context.is-review .analysis-hardware-state strong,
@@ -287,15 +287,15 @@
   background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: 4px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8px;
+  font-family: var(--font-label);
+  font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
   cursor: pointer;
 }
 
 .analysis-hardware-action:hover {
-  border-color: var(--ink);
+  border-color: var(--line-strong);
 }
 
 .analysis-report .metrics-section {
@@ -331,7 +331,7 @@
 }
 
 .analysis-data-unavailable strong {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: var(--type-label);
   letter-spacing: 0.045em;
   line-height: 1.35;
@@ -438,7 +438,7 @@
   margin-top: 2px;
   overflow: hidden;
   color: var(--ink-soft);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -449,7 +449,7 @@
 }
 
 .analysis-report .metric-card.highlight .metric-badge {
-  color: #10150e !important;
+  color: var(--ink) !important;
   opacity: 1;
 }
 
@@ -472,7 +472,7 @@
 }
 
 .analysis-report .cost-value {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
 }
 
@@ -506,7 +506,7 @@
 }
 
 .saved-import-action:has(.saved-import-input:focus-visible) {
-  outline: 3px solid rgba(11, 118, 109, 0.5);
+  outline: 3px solid color-mix(in oklab, var(--measured) 22%, transparent);
   outline-offset: 2px;
 }
 
@@ -580,8 +580,8 @@
   background: var(--brand-soft);
   border: 1px solid color-mix(in srgb, var(--brand) 24%, var(--line));
   border-radius: 4px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8px;
+  font-family: var(--font-label);
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -609,8 +609,8 @@
   color: var(--ink-soft);
   background: var(--surface-raised);
   border-radius: 3px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  font-family: var(--font-label);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.025em;
   text-transform: uppercase;
@@ -618,17 +618,17 @@
 
 .saved-build-state .is-fit-verified {
   color: var(--ok);
-  background: #e8f5ee;
+  background: var(--surface-raised);
 }
 
 .saved-build-state .is-fit-measured {
   color: var(--brand-strong);
-  background: #e5f3ef;
+  background: var(--surface-raised);
 }
 
 .saved-build-state .is-wiring-documented {
   color: var(--ok);
-  background: #e8f5ee;
+  background: var(--surface-raised);
 }
 
 .saved-build-state .is-wiring-unverified {
@@ -653,7 +653,7 @@
 
 .saved-build-state .is-servo-complete {
   color: var(--ok);
-  background: #e8f5ee;
+  background: var(--surface-raised);
 }
 
 .saved-build-state .is-servo-under-mapped,
@@ -681,12 +681,12 @@
 
 .saved-build-state .is-power-verified {
   color: var(--ok);
-  background: #e8f5ee;
+  background: var(--surface-raised);
 }
 
 .saved-build-state .is-power-conflict {
   color: var(--danger);
-  background: #fbe8e8;
+  background: var(--danger-wash);
 }
 
 .saved-build-state .is-power-manual,
@@ -702,17 +702,17 @@
 
 .saved-build-state .is-fit-conflict {
   color: var(--danger);
-  background: #fbe8e8;
+  background: var(--danger-wash);
 }
 
 .saved-build-state .saved-evidence-state.is-correlated {
   color: var(--ok);
-  background: #e8f5ee;
+  background: var(--surface-raised);
 }
 
 .saved-build-state .saved-evidence-state.is-settings-mismatch {
   color: var(--danger);
-  background: #fbe8e8;
+  background: var(--danger-wash);
 }
 
 .saved-build-state .saved-evidence-state.is-rf-only,
@@ -724,7 +724,7 @@
 
 .saved-build-state .saved-evidence-state.is-current-plan {
   color: var(--ok);
-  background: #e8f5ee;
+  background: var(--surface-raised);
 }
 
 .saved-build-state .saved-evidence-state.is-review,
@@ -741,7 +741,7 @@
   color: var(--ink-soft);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 9px;
 }
 
@@ -783,136 +783,24 @@
   color: var(--ink-faint);
 }
 
-/* Profile */
 
-.profile-hero {
-  display: grid;
-  grid-template-columns: 68px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px;
-  padding: 22px;
-  color: var(--sidebar-ink);
-  background: var(--ink);
-  border: 1px solid var(--ink);
-  border-radius: 8px;
-}
 
-.profile-hero-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 68px;
-  height: 68px;
-  color: var(--signal-ink);
-  background: var(--signal);
-  border-radius: 6px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 28px;
-  font-weight: 600;
-}
 
-.profile-hero-copy {
-  display: grid;
-  min-width: 0;
-  gap: 3px;
-}
 
-.profile-hero-copy > span {
-  color: #aebbb5;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 
-.profile-hero-copy h2 {
-  margin: 0;
-  color: #fff;
-  font-size: 27px;
-  line-height: 1.05;
-}
 
-.profile-hero-copy p {
-  overflow: hidden;
-  margin: 0;
-  color: #aebbb5;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
-.profile-hero-copy .input-field {
-  width: 100%;
-  max-width: 420px;
-  margin: 3px 0;
-  color: var(--ink);
-}
 
-.profile-state {
-  padding: 5px 8px;
-  color: #b7c3bd;
-  border: 1px solid #4c5954;
-  border-radius: 4px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
 
-.profile-state.is-connected {
-  color: var(--signal);
-  border-color: #5f7043;
-}
 
-.profile-account-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 10px;
-}
 
-.profile-account-card {
-  min-height: 132px;
-  margin: 0;
-}
 
-.profile-account-card .input-field {
-  width: 100%;
-  min-height: 42px;
-  margin: 8px 0 0;
-}
 
-.profile-meta-bar {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 12px;
-  padding: 11px 12px;
-  color: var(--ink-soft);
-  background: var(--surface-soft);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  font-size: 11px;
-}
 
-.profile-meta-bar span {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.profile-meta-bar strong {
-  margin-inline-start: auto;
-  color: var(--ink);
-  font-size: 11px;
-}
 
 @media (max-width: 1080px) {
   .analysis-report {
-    grid-template-areas:
-      "summary"
+    grid-template-areas: "summary"
       "hardware"
       "metrics"
       "flight"
@@ -942,8 +830,8 @@
   }
 
   .analysis-summary-stat {
-    border-top: 1px solid #35413d;
-    border-inline-start: 1px solid #35413d;
+    border-top: 1px solid var(--line-strong);
+    border-inline-start: 1px solid var(--line-strong);
   }
 }
 
@@ -1011,44 +899,17 @@
     grid-template-columns: 1fr;
   }
 
-  .profile-hero {
-    grid-template-columns: 52px minmax(0, 1fr);
-    padding: 16px;
-  }
-
-  .profile-hero-avatar {
-    width: 52px;
-    height: 52px;
-    font-size: 22px;
-  }
-
-  .profile-hero-copy h2 {
-    font-size: 22px;
-  }
-
-  .profile-state {
-    grid-column: 2;
-    width: max-content;
-  }
-
-  .profile-account-grid {
-    grid-template-columns: 1fr;
-  }
-
+  
+  
+  
+  
+  
   .pref-grid {
     grid-template-columns: 1fr;
   }
 
-  .profile-meta-bar {
-    align-items: flex-start;
-    flex-wrap: wrap;
+  
   }
-
-  .profile-meta-bar strong {
-    width: 100%;
-    margin-inline-start: 26px;
-  }
-}
 
 .saved-title-actions {
   display: flex;
@@ -1066,8 +927,8 @@
   align-items: center;
   gap: 5px;
   color: var(--ink-soft);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8px;
+  font-family: var(--font-label);
+  font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -1083,8 +944,8 @@
   color: var(--brand-strong);
   background: var(--brand-soft);
   border-radius: 3px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8px;
+  font-family: var(--font-label);
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -1103,7 +964,7 @@
 
 .saved-hardware-state.is-blocked {
   color: var(--danger);
-  background: #fbe9e9;
+  background: var(--danger-wash);
 }
 
 @media (max-width: 760px) {
@@ -1113,14 +974,6 @@
   }
 }
 
-.profile-page .profile-actions {
-  position: static;
-  margin-top: 20px;
-  padding: 12px 0 0;
-  background: transparent;
-  border-top: 1px solid var(--line);
-  backdrop-filter: none;
-}
 
 .profile-action-secondary {
   color: var(--ink);
@@ -1131,19 +984,19 @@
 .profile-action-secondary:hover {
   color: var(--ink);
   background: var(--surface-soft);
-  border-color: var(--ink);
+  border-color: var(--line-strong);
 }
 
 .profile-action-danger {
   color: var(--danger);
-  background: #fff4f4;
-  border: 1px solid #dfb9b9;
+  background: var(--surface-raised);
+  border: 1px solid var(--danger-line);
 }
 
 .profile-action-danger:hover {
-  color: #7f1419;
-  background: #ffe8e8;
-  border-color: #c77e83;
+  color: var(--danger-text);
+  background: var(--danger-wash);
+  border-color: var(--danger-line);
 }
 
 @media (max-width: 760px) {
@@ -1194,14 +1047,14 @@
 }
 
 /* Shared utility-route language: Analysis, Saved, Profile, and Legal. */
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) {
+.app-container:is(.analysis-page, .saved-page, .legal-page) {
   background: transparent;
   border: 0;
   border-radius: 0;
   box-shadow: none;
 }
 
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .page-header {
+.app-container:is(.analysis-page, .saved-page, .legal-page) .page-header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -1212,7 +1065,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .page-title {
+.app-container:is(.analysis-page, .saved-page, .legal-page) .page-title {
   max-width: 24ch;
   margin: 0;
   color: var(--ink);
@@ -1223,7 +1076,7 @@
   text-wrap: balance;
 }
 
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .page-subtitle {
+.app-container:is(.analysis-page, .saved-page, .legal-page) .page-subtitle {
   max-width: 68ch;
   margin: 7px 0 0;
   color: var(--ink-soft);
@@ -1232,7 +1085,7 @@
   text-wrap: balance;
 }
 
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .section-header {
+.app-container:is(.analysis-page, .saved-page, .legal-page) .section-header {
   margin: 16px 0 10px;
   color: var(--ink);
   font-size: var(--type-section-title);
@@ -1241,8 +1094,8 @@
   letter-spacing: -0.015em;
 }
 
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .action-btn,
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .analysis-print {
+.app-container:is(.analysis-page, .saved-page, .legal-page) .action-btn,
+.app-container:is(.analysis-page, .saved-page, .legal-page) .analysis-print {
   min-height: var(--control-min-height);
   padding: 0 14px;
   border-radius: var(--radius-control);
@@ -1250,50 +1103,50 @@
   font-weight: 700;
 }
 
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .action-btn.analysis,
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .action-btn.save,
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .action-btn.order {
+.app-container:is(.analysis-page, .saved-page, .legal-page) .action-btn.analysis,
+.app-container:is(.analysis-page, .saved-page, .legal-page) .action-btn.save,
+.app-container:is(.analysis-page, .saved-page, .legal-page) .action-btn.order {
   color: var(--action-primary-ink);
   background: var(--action-primary);
   border-color: var(--action-primary);
 }
 
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .action-btn.analysis:not(:disabled):hover,
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .action-btn.save:not(:disabled):hover,
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .action-btn.order:not(:disabled):hover {
+.app-container:is(.analysis-page, .saved-page, .legal-page) .action-btn.analysis:not(:disabled):hover,
+.app-container:is(.analysis-page, .saved-page, .legal-page) .action-btn.save:not(:disabled):hover,
+.app-container:is(.analysis-page, .saved-page, .legal-page) .action-btn.order:not(:disabled):hover {
   color: var(--action-primary-ink);
   background: var(--action-primary-hover);
   border-color: var(--action-primary-hover);
   box-shadow: none;
 }
 
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .profile-action-secondary,
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .action-btn.secondary {
+.app-container:is(.analysis-page, .saved-page, .legal-page) .profile-action-secondary,
+.app-container:is(.analysis-page, .saved-page, .legal-page) .action-btn.secondary {
   color: var(--ink);
   background: var(--surface-raised);
   border-color: var(--line-strong);
 }
 
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .profile-action-secondary:not(:disabled):hover,
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .action-btn.secondary:not(:disabled):hover {
+.app-container:is(.analysis-page, .saved-page, .legal-page) .profile-action-secondary:not(:disabled):hover,
+.app-container:is(.analysis-page, .saved-page, .legal-page) .action-btn.secondary:not(:disabled):hover {
   color: var(--ink);
   background: var(--surface-soft);
-  border-color: var(--ink);
+  border-color: var(--line-strong);
   box-shadow: none;
 }
 
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .action-btn.danger,
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .profile-action-danger {
+.app-container:is(.analysis-page, .saved-page, .legal-page) .action-btn.danger,
+.app-container:is(.analysis-page, .saved-page, .legal-page) .profile-action-danger {
   color: var(--danger);
-  background: #fff4f4;
-  border-color: #dfb9b9;
+  background: var(--surface-raised);
+  border-color: var(--danger-line);
 }
 
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .action-btn.danger:not(:disabled):hover,
-.app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .profile-action-danger:not(:disabled):hover {
-  color: #7f1419;
-  background: #ffe8e8;
-  border-color: #c77e83;
+.app-container:is(.analysis-page, .saved-page, .legal-page) .action-btn.danger:not(:disabled):hover,
+.app-container:is(.analysis-page, .saved-page, .legal-page) .profile-action-danger:not(:disabled):hover {
+  color: var(--danger-text);
+  background: var(--danger-wash);
+  border-color: var(--danger-line);
   box-shadow: none;
 }
 
@@ -1346,27 +1199,27 @@
 .analysis-page .flight-card.highlight,
 .analysis-page .cost-card {
   color: var(--sidebar-ink);
-  background: var(--ink);
-  border: 1px solid var(--ink);
+  background: var(--surface-sunken);
+  border: 1px solid var(--line-strong);
 }
 
 .analysis-page .metric-card.highlight .metric-label,
 .analysis-page .metric-card.highlight .metric-subtitle,
 .analysis-page .flight-card.highlight .flight-label,
 .analysis-page .cost-label {
-  color: #b7c3bd;
+  color: var(--ink);
 }
 
 .analysis-page .metric-card.highlight .metric-value-large,
 .analysis-page .flight-card.highlight .flight-value-large,
 .analysis-page .cost-value {
-  color: var(--signal);
+  color: var(--plan-text);
 }
 
 .analysis-page .metric-card.highlight .metric-icon {
-  color: var(--signal);
-  background: #1b2522;
-  border: 1px solid #35413d;
+  color: var(--plan-text);
+  background: var(--surface-sunken);
+  border: 1px solid var(--line-strong);
 }
 
 .saved-page .saved-card {
@@ -1422,39 +1275,23 @@
   height: 44px;
 }
 
-.profile-page .profile-hero-copy > span,
-.profile-page .profile-state,
-.profile-page .profile-meta-bar span {
-  font-size: var(--type-label);
-}
 
-.profile-page .profile-hero-copy p,
-.profile-page .profile-meta-bar,
-.profile-page .profile-meta-bar strong {
-  font-size: var(--type-meta);
-}
 
-.profile-page .pref-label {
-  font-size: var(--type-meta);
-}
 
-.profile-page .profile-account-card .input-field {
-  min-height: var(--control-min-height);
-}
 
 @media (max-width: 760px) {
-  .app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) {
+  .app-container:is(.analysis-page, .saved-page, .legal-page) {
     border-radius: 0;
   }
 
-  .app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .page-header {
+  .app-container:is(.analysis-page, .saved-page, .legal-page) .page-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: flex-start;
     padding: 18px 16px 16px;
   }
 
-  .app-container:is(.analysis-page, .saved-page, .profile-page, .legal-page) .page-title {
+  .app-container:is(.analysis-page, .saved-page, .legal-page) .page-title {
     font-size: 2rem;
   }
 
@@ -1483,7 +1320,7 @@
 
   html,
   body {
-    background: #fff !important;
+    background: var(--surface-raised) !important;
   }
 
   .app-sidebar,
@@ -1504,27 +1341,27 @@
   .route-stage .app-container {
     max-width: none;
     padding: 0;
-    color: #000;
-    background: #fff;
+    color: var(--ink);
+    background: var(--surface-raised);
   }
 
   .page-header {
     display: flex;
     align-items: flex-end;
     padding: 0 0 10mm;
-    border-bottom: 1px solid #aaa;
+    border-bottom: 1px solid var(--line-strong);
   }
 
   .page-title {
-    color: #000;
+    color: var(--ink);
   }
 
   .page-subtitle {
-    color: #333;
+    color: var(--ink);
   }
 
   .analysis-header-actions {
-    color: #000;
+    color: var(--ink);
   }
 
   .report-status,
@@ -1532,9 +1369,9 @@
   .report-status.has-notes {
     min-height: 0;
     padding: 4px 7px;
-    color: #000;
-    background: #fff;
-    border-color: #888;
+    color: var(--ink);
+    background: var(--surface-raised);
+    border-color: var(--line-strong);
   }
 
   .analysis-report {
@@ -1545,9 +1382,9 @@
   .analysis-summary {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(28mm, 0.6fr));
-    color: #000;
-    background: #fff;
-    border-color: #888;
+    color: var(--ink);
+    background: var(--surface-raised);
+    border-color: var(--line-strong);
     break-inside: avoid;
   }
 
@@ -1563,11 +1400,11 @@
   .analysis-summary-stat span,
   .analysis-summary-stat strong,
   .analysis-summary-stat strong small {
-    color: #000;
+    color: var(--ink);
   }
 
   .analysis-summary-stat {
-    border-color: #aaa;
+    border-color: var(--line-strong);
   }
 
   .analysis-report > .components-section,
@@ -1584,17 +1421,17 @@
 
   .analysis-report .components-section {
     overflow: visible;
-    background: #fff;
-    border-color: #aaa;
+    background: var(--surface-raised);
+    border-color: var(--line-strong);
   }
 
   .analysis-hardware-context,
   .analysis-hardware-context.is-review,
   .analysis-hardware-context.is-partial,
   .analysis-hardware-context.is-blocked {
-    color: #000;
-    background: #fff;
-    border-color: #aaa;
+    color: var(--ink);
+    background: var(--surface-raised);
+    border-color: var(--line-strong);
   }
 
   .analysis-hardware-copy h3,
@@ -1604,7 +1441,7 @@
   .analysis-hardware-facts dd,
   .analysis-hardware-state strong,
   .analysis-hardware-state > span {
-    color: #000 !important;
+    color: var(--ink) !important;
   }
 
   .analysis-hardware-action {
@@ -1619,10 +1456,10 @@
   .analysis-report .flight-card.highlight,
   .analysis-report .cost-card,
   .analysis-report .validation-section {
-    color: #000;
-    background: #fff !important;
+    color: var(--ink);
+    background: var(--surface-raised) !important;
     box-shadow: none;
-    border-color: #aaa;
+    border-color: var(--line-strong);
     animation: none;
   }
 
@@ -1639,30 +1476,30 @@
   .analysis-report .validation-message,
   .analysis-report .cost-label,
   .analysis-report .cost-value {
-    color: #000 !important;
+    color: var(--ink) !important;
     opacity: 1;
   }
 
   .analysis-report .metric-card.highlight .metric-badge {
-    color: #000 !important;
-    background: #fff !important;
-    border: 1px solid #000;
+    color: var(--ink) !important;
+    background: var(--surface-raised) !important;
+    border: 1px solid var(--line);
   }
 
   .analysis-report .analysis-data-unavailable {
-    color: #000;
-    background: #fff;
-    border-color: #aaa;
+    color: var(--ink);
+    background: var(--surface-raised);
+    border-color: var(--line-strong);
   }
 
   .analysis-report .analysis-data-unavailable > svg,
   .analysis-report .analysis-data-unavailable strong,
   .analysis-report .analysis-data-unavailable small {
-    color: #000;
+    color: var(--ink);
   }
 
   .analysis-report .section-header {
-    color: #000;
+    color: var(--ink);
   }
 
   .analysis-report .recharts-responsive-container {

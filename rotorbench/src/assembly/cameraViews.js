@@ -1,15 +1,17 @@
+// Right-handed scene, nose at -Z, right side at +X. ArcRotateCamera places the
+// eye at target + r(cos a sin b, cos b, sin a sin b).
 export const CAMERA_VIEWS = {
   orbit: {
     id: "orbit",
     label: "Orbit",
-    alpha: Math.PI * 0.25,
+    alpha: -Math.PI * 0.25,
     beta: Math.PI * 0.36,
     autoRotate: true,
   },
   threeQuarter: {
     id: "threeQuarter",
     label: "3/4",
-    alpha: Math.PI * 0.28,
+    alpha: -Math.PI * 0.28,
     beta: Math.PI * 0.35,
     autoRotate: false,
   },
@@ -23,14 +25,14 @@ export const CAMERA_VIEWS = {
   side: {
     id: "side",
     label: "Side",
-    alpha: Math.PI * 0.5,
+    alpha: 0,
     beta: Math.PI * 0.5,
     autoRotate: false,
   },
   front: {
     id: "front",
     label: "Front",
-    alpha: 0,
+    alpha: -Math.PI * 0.5,
     beta: Math.PI * 0.5,
     autoRotate: false,
   },

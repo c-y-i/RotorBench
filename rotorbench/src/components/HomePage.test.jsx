@@ -8,7 +8,9 @@ import { PLATFORM_PRESETS } from "../data/platformPresets";
 import { summarizeBuild } from "../utils/buildComparison";
 
 vi.mock("./BabylonViewer", () => ({
-  default: () => <div data-testid="home-assembly-viewer" />,
+  default: ({ modelUrl }) => (
+    <div data-testid="home-assembly-viewer" data-model={modelUrl || "build"} />
+  ),
 }));
 vi.mock("./TwoDViewer", () => ({
   default: function MockTwoDViewer({ clearedComponents = [] }) {
@@ -160,6 +162,8 @@ test("keeps component visibility controls available in the 2D inspection view", 
   const { container } = renderHome();
 
   await screen.findByTestId("home-assembly-viewer");
+  expect(screen.queryByText("Visible components")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "My build" }));
   expect(screen.getByText("Visible components")).toBeInTheDocument();
   expect(screen.getByLabelText("Background")).toBeInTheDocument();
 
@@ -358,4 +362,27 @@ test("new build actions request a fresh draft even when one is saved", async () 
 
   fireEvent.click(screen.getByRole("button", { name: "New build" }));
   expect(screen.getByTestId("location-path")).toHaveTextContent("/build?new=1");
+});
+
+test("opens on the sample model and toggles to the saved draft", async () => {
+  const preset = PLATFORM_PRESETS[0];
+  localStorage.setItem("currentBuild", JSON.stringify({
+    id: "home-toggle-build",
+    name: "Toggle build",
+    componentIds: preset.componentIds,
+  }));
+  renderHome();
+
+  const viewer = await screen.findByTestId("home-assembly-viewer");
+  expect(viewer.getAttribute("data-model")).toMatch(/sample_assembly\.glb$/);
+  expect(screen.getByText("Sample assembly")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Sample" })).toHaveAttribute("aria-pressed", "true");
+
+  fireEvent.click(screen.getByRole("button", { name: "My build" }));
+  expect(screen.getByTestId("home-assembly-viewer")).toHaveAttribute("data-model", "build");
+  expect(screen.queryByText("Sample assembly")).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Sample" }));
+  expect(screen.getByTestId("home-assembly-viewer").getAttribute("data-model"))
+    .toMatch(/sample_assembly\.glb$/);
 });

@@ -1,37 +1,96 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+@import "./styles/fonts.css";
 
+/*
+ * RotorBench — carbon cut-sheet.
+ * Every panel is a plate cut from 3K carbon: near-black twill ground,
+ * ash-white laser-engraved hairlines and labels, anodized aluminium colours
+ * doing real jobs. Gold is reserved for the next action and nothing else.
+ */
 :root {
-  --bg-shell: #d9ddd6;
-  --bg-mist: #cbd7cd;
-  --bg-sand: #ead7c1;
-  --surface: #f6f4ed;
-  --surface-soft: #e9e8e0;
-  --surface-raised: #fcfbf6;
-  --ink: #101816;
-  --ink-soft: #4a5a55;
-  --ink-faint: #5d6c67;
-  --line: #c4cac3;
-  --line-strong: #98a49d;
-  --brand: #08736a;
-  --brand-strong: #044e49;
-  --brand-soft: #d2e9e3;
-  --signal: #d5ff4f;
-  --signal-strong: #b7e52d;
-  --signal-ink: #10150e;
-  --accent: #e95418;
-  --accent-soft: #ffeadf;
-  --ok: #086b45;
-  --warn: #91400a;
-  --danger: #aa252b;
-  --sidebar: #0a100f;
-  --sidebar-soft: #17211e;
-  --sidebar-ink: #f7f8f1;
-  --sidebar-muted: #91a29d;
-  --shadow-soft: 0 20px 46px rgba(18, 28, 24, 0.12);
-  --shadow-card: 0 8px 22px rgba(18, 28, 24, 0.07);
-  --radius-control: 7px;
-  --radius-card: 10px;
-  --radius-panel: 14px;
+  /* Carbon plates, darkest to lightest. */
+  --carbon-0: #0a0b0d;
+  --carbon-1: #101215;
+  --carbon-2: #16191d;
+  --carbon-3: #1d2126;
+  --carbon-4: #272c33;
+  --carbon-5: #343a43;
+
+  /* Laser-engraved ash. */
+  --ash-0: #ecebe6;
+  --ash-1: #c2c1bb;
+  --ash-2: #94948f;
+
+  /* Anodized aluminium, each with one job. */
+  --gold: #e9b641;          /* next action only */
+  --gold-ink: #15110a;
+  --violet: #8f7bff;        /* selection / active */
+  --blue: #5b95ff;          /* plan, data, links */
+  --teal: #3fcdc1;          /* measured / live */
+  --green: #4cc58f;         /* ok */
+  --amber: #ffa24a;         /* warn */
+  --red: #ff5f66;           /* conflict */
+
+  /* Semantic families used by every stylesheet. */
+  --action: var(--gold);
+  --action-text: #f4d07a;
+  --action-wash: #2a2110;
+  --action-line: #6b5420;
+  --select: var(--violet);
+  --select-text: #c9bfff;
+  --select-wash: #1e1a3a;
+  --select-line: #4a3f8c;
+  --plan: var(--blue);
+  --plan-text: #a9c6ff;
+  --plan-wash: #111d33;
+  --plan-line: #2c4a80;
+  --measured: var(--teal);
+  --measured-text: #95e8e0;
+  --measured-wash: #0d2725;
+  --measured-line: #1e5c57;
+  --ok: var(--green);
+  --ok-text: #97e2bf;
+  --ok-wash: #0f2619;
+  --ok-line: #24563d;
+  --warn: var(--amber);
+  --warn-text: #ffc792;
+  --warn-wash: #2c1c0c;
+  --warn-line: #6a431d;
+  --danger: var(--red);
+  --danger-text: #ffa3a7;
+  --danger-wash: #331315;
+  --danger-line: #7a2b30;
+
+  /* Legacy names, re-pointed so every existing surface joins the world. */
+  --bg-shell: var(--carbon-0);
+  --bg-mist: var(--carbon-1);
+  --bg-sand: var(--carbon-1);
+  --surface: var(--carbon-1);
+  --surface-soft: var(--carbon-2);
+  --surface-raised: var(--carbon-2);
+  --surface-strong: var(--carbon-3);
+  --surface-sunken: var(--carbon-0);
+  --ink: var(--ash-0);
+  --ink-soft: var(--ash-1);
+  --ink-faint: var(--ash-2);
+  --line: #262a30;
+  --line-strong: #3a4049;
+  --brand: var(--blue);
+  --brand-strong: var(--plan-text);
+  --brand-soft: var(--plan-wash);
+  --signal: var(--gold);
+  --signal-strong: #f4c85c;
+  --signal-ink: var(--gold-ink);
+  --accent: var(--amber);
+  --accent-soft: var(--warn-wash);
+  --sidebar: #08090b;
+  --sidebar-soft: var(--carbon-2);
+  --sidebar-ink: var(--ash-0);
+  --sidebar-muted: var(--ash-2);
+  --shadow-soft: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 24px rgba(0, 0, 0, 0.35);
+  --radius-control: 3px;
+  --radius-card: 4px;
+  --radius-panel: 6px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -39,15 +98,25 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
-  --type-page-title: 2.25rem;
-  --type-section-title: 1.125rem;
+  --type-page-title: clamp(2.4rem, 4.2vw, 3.6rem);
+  --type-section-title: 1.2rem;
   --type-label: 0.6875rem;
   --type-meta: 0.8125rem;
   --control-min-height: 44px;
-  --action-primary: var(--signal);
-  --action-primary-hover: var(--signal-strong);
-  --action-primary-ink: var(--signal-ink);
-  --sidebar-width: 220px;
+  --action-primary: var(--gold);
+  --action-primary-hover: #f4c85c;
+  --action-primary-ink: var(--gold-ink);
+  --sidebar-width: 232px;
+
+  --font-ui: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", sans-serif;
+  --font-label: "Barlow Condensed", "Barlow", sans-serif;
+  --font-data: "Martian Mono", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 3K twill, drawn at 45°: the material every plate is cut from. */
+  --twill: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 4px);
 }
 
 * {
@@ -62,27 +131,53 @@ body,
 
 html {
   background: var(--bg-shell);
-  color-scheme: light;
-  scrollbar-color: var(--line-strong) transparent;
+  color-scheme: dark;
+  scrollbar-color: var(--carbon-5) var(--carbon-0);
+  scrollbar-width: thin;
 }
 
 body {
   margin: 0;
-  font-family: "Archivo", "Segoe UI", sans-serif;
+  font-family: var(--font-ui);
   font-size: 16px;
   line-height: 1.5;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background:
-    radial-gradient(900px 540px at 10% -18%, rgba(203, 215, 205, 0.82) 0%, transparent 68%),
-    radial-gradient(760px 480px at 100% -12%, rgba(234, 215, 193, 0.72) 0%, transparent 66%),
-    var(--bg-shell);
+  background: var(--twill), var(--bg-shell);
+  background-attachment: fixed;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--gold);
+  accent-color: var(--violet);
   overflow-x: hidden;
 }
 
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--carbon-0);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--carbon-4);
+  border: 2px solid var(--carbon-0);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--carbon-5);
+}
+
+a {
+  color: var(--plan-text);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
 code {
-  font-family: "IBM Plex Mono", Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
 }
 
@@ -99,8 +194,8 @@ code {
   transform: translateY(-160%);
   border-radius: 10px;
   padding: 10px 14px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--gold);
+  color: var(--gold-ink);
   font-weight: 700;
   text-decoration: none;
   transition: transform 160ms ease-out;
@@ -120,10 +215,9 @@ code {
   min-height: 100vh;
   padding: 26px 16px 20px;
   color: var(--sidebar-ink);
-  background:
-    radial-gradient(300px 250px at 110% 0%, rgba(213, 255, 79, 0.12), transparent 72%),
+  background: radial-gradient(300px 250px at 110% 0%, color-mix(in oklab, var(--action) 6%, transparent), transparent 72%),
     var(--sidebar);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.028);
 }
 
 .brand-lockup {
@@ -136,7 +230,7 @@ code {
 }
 
 .brand-lockup:focus-visible {
-  outline: 2px solid #8edbd1;
+  outline: 2px solid var(--measured-line);
   outline-offset: 5px;
   border-radius: 8px;
 }
@@ -162,8 +256,8 @@ code {
 
 .brand-lockup small {
   color: var(--sidebar-muted);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--font-label);
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.055em;
   text-transform: uppercase;
@@ -188,20 +282,19 @@ code {
   font-size: 13px;
   font-weight: 650;
   text-decoration: none;
-  transition:
-    color 160ms ease-out,
+  transition: color 160ms ease-out,
     background-color 160ms ease-out;
 }
 
 .sidebar-nav-item:hover {
   color: var(--sidebar-ink);
-  background: rgba(255, 255, 255, 0.055);
+  background: rgba(255, 255, 255, 0.019);
 }
 
 .sidebar-nav-item.is-active {
-  color: var(--signal-ink);
-  background: var(--signal);
-  border-color: var(--signal);
+  color: var(--select-text);
+  background: var(--select-wash);
+  border-color: var(--select-line);
 }
 
 .sidebar-footer {
@@ -209,7 +302,7 @@ code {
   gap: 12px;
   margin-top: auto;
   padding-top: 22px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.035);
 }
 
 .sidebar-legal-link {
@@ -218,7 +311,7 @@ code {
   gap: 10px;
   min-height: 42px;
   color: var(--sidebar-ink);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 600;
   text-decoration: none;
@@ -231,7 +324,7 @@ code {
 .sidebar-footer p {
   margin: 0;
   color: var(--sidebar-muted);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -338,7 +431,7 @@ code {
   place-items: center;
   min-height: 360px;
   overflow: hidden;
-  background: var(--ink);
+  background: var(--surface-sunken);
   border-radius: 6px;
 }
 
@@ -348,15 +441,15 @@ code {
   left: 12px;
   width: 54%;
   height: 42px;
-  background: #1a2421;
-  border-color: #35413d;
+  background: var(--surface-sunken);
+  border-color: var(--line-strong);
 }
 
 .route-loading-canvas-object {
   width: 46%;
   height: 44%;
-  background: #151e1b;
-  border: 1px solid #35413d;
+  background: var(--surface-sunken);
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
 }
 
@@ -431,11 +524,11 @@ code {
   margin-top: 7px;
   padding: 0 12px;
   color: var(--sidebar-ink);
-  background: var(--ink);
-  border: 1px solid var(--ink);
+  background: var(--surface-sunken);
+  border: 1px solid var(--line-strong);
   border-radius: 5px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
+  font-family: var(--font-label);
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   cursor: pointer;
@@ -443,7 +536,7 @@ code {
 
 .route-error button:hover {
   color: var(--signal);
-  background: #202a27;
+  background: var(--surface-sunken);
 }
 
 .mobile-header,
@@ -467,14 +560,16 @@ select {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 3px solid rgba(11, 118, 109, 0.5);
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--violet);
   outline-offset: 2px;
 }
 
 ::selection {
-  color: var(--ink);
-  background: #bce9e2;
+  color: var(--ash-0);
+  background: color-mix(in oklab, var(--violet) 45%, transparent);
 }
 
 .visually-hidden {
@@ -490,14 +585,12 @@ select:focus-visible {
 
 @media (max-width: 900px) {
   html {
-    scroll-padding-block:
-      76px
+    scroll-padding-block: 76px
       calc(86px + env(safe-area-inset-bottom, 0px));
   }
 
   html:has(.build-command-bar) {
-    scroll-padding-block-end:
-      calc(166px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-block-end: calc(166px + env(safe-area-inset-bottom, 0px));
   }
 
   .app-sidebar {
@@ -543,7 +636,7 @@ select:focus-visible {
     min-height: 64px;
     padding: 10px 16px;
     color: var(--ink);
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.12);
     border-bottom: 1px solid var(--line);
     backdrop-filter: blur(14px);
   }
@@ -594,10 +687,10 @@ select:focus-visible {
     inset: auto 0 0;
     z-index: 60;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     min-height: 68px;
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.12);
     border-top: 1px solid var(--line);
     backdrop-filter: blur(14px);
   }
@@ -618,8 +711,8 @@ select:focus-visible {
   }
 
   .mobile-nav-item.is-active {
-    color: var(--signal-ink);
-    background: var(--signal);
+    color: var(--select-text);
+    background: var(--select-wash);
   }
 }
 

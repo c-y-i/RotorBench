@@ -386,88 +386,88 @@ export function buildSchematicExportMetadata(
 }
 
 const STANDALONE_SCHEMATIC_STYLES = `
-  .assembly-plan-view { background: #202826; }
+  .assembly-plan-view { background: #0f1114; }
   .assembly-plan-grid { fill: url(#assembly-grid-major); }
-  #assembly-grid-minor path { stroke: #293632; stroke-width: 0.35; fill: none; }
-  #assembly-grid-major > path { stroke: #34423d; stroke-width: 0.65; fill: none; }
-  .assembly-plan-frame line { stroke: #aab7b1; stroke-width: 3; stroke-linecap: round; }
+  #assembly-grid-minor path { stroke: #1a1d22; stroke-width: 0.35; fill: none; }
+  #assembly-grid-major > path { stroke: #262a30; stroke-width: 0.65; fill: none; }
+  .assembly-plan-frame line { stroke: #c2c1bb; stroke-width: 3; stroke-linecap: round; }
   .assembly-plan-frame > rect:first-of-type {
-    fill: rgba(219, 227, 221, 0.08); stroke: #aab7b1; stroke-width: 1.4;
+    fill: rgba(236, 235, 230, 0.05); stroke: #c2c1bb; stroke-width: 1.4;
   }
   .assembly-plan-frame .assembly-plan-deck {
-    fill: #16201d; stroke: #7f938a; stroke-width: 1.1;
+    fill: #16191d; stroke: #94948f; stroke-width: 1.1;
   }
   .assembly-plan-battery {
-    fill: #ff7d3a; fill-opacity: 0.88; stroke: #ffd1b4; stroke-width: 1.4;
+    fill: #d9813f; fill-opacity: 0.88; stroke: #ffc792; stroke-width: 1.4;
   }
   .assembly-plan-battery-label {
-    fill: #2c160b; font-family: "IBM Plex Mono", monospace; font-weight: 700;
+    fill: #2c160b; font-family: "Martian Mono", ui-monospace, monospace; font-weight: 700;
     letter-spacing: 0.05em;
   }
   .assembly-plan-electronics rect {
-    fill: rgba(213, 255, 79, 0.08); stroke: #d5ff4f; stroke-width: 1;
+    fill: rgba(143, 123, 255, 0.08); stroke: #8f7bff; stroke-width: 1;
     stroke-dasharray: 3 2;
   }
   .assembly-plan-electronics text, .assembly-plan-motor text,
   .assembly-plan-propeller text, .assembly-plan-axes text {
-    fill: #dce7df; font-family: "IBM Plex Mono", monospace; font-weight: 600;
+    fill: #ecebe6; font-family: "Martian Mono", ui-monospace, monospace; font-weight: 600;
     letter-spacing: 0.03em;
   }
-  .assembly-plan-axes line { stroke: #67d8cb; stroke-width: 1; }
-  .assembly-plan-front { fill: #d5ff4f !important; letter-spacing: 0.08em !important; }
+  .assembly-plan-axes line { stroke: #3fcdc1; stroke-width: 1; }
+  .assembly-plan-front { fill: #5b95ff !important; letter-spacing: 0.08em !important; }
   .assembly-plan-propeller path {
-    fill: #76d8cd; fill-opacity: 0.82; stroke: #a6eee5; stroke-width: 0.8;
+    fill: #c2c1bb; fill-opacity: 0.82; stroke: #ecebe6; stroke-width: 0.8;
   }
   .assembly-plan-propeller.is-ccw path {
-    fill: #e6dac4; fill-opacity: 0.82; stroke: #fff6e6;
+    fill: #5b95ff; fill-opacity: 0.82; stroke: #a9c6ff;
   }
   .assembly-plan-propeller > circle {
-    fill: #101816; stroke: #f7f4e9; stroke-width: 1;
+    fill: #0a0b0d; stroke: #ecebe6; stroke-width: 1;
   }
-  .assembly-plan-propeller text { fill: #9eada7; }
+  .assembly-plan-propeller text { fill: #94948f; }
   .assembly-plan-motor > circle:first-child {
-    fill: #2a3733; stroke: #e8decd; stroke-width: 2;
+    fill: #1d2126; stroke: #c2c1bb; stroke-width: 2;
   }
   .assembly-plan-motor > circle:first-child.is-hidden {
     fill-opacity: 0.18; stroke-opacity: 0.28;
   }
-  .assembly-plan-hub { fill: #d5ff4f; }
+  .assembly-plan-hub { fill: #5b95ff; }
   .assembly-plan-hub.is-hidden { fill-opacity: 0.18; }
   .assembly-plan-motor.is-hidden text { fill-opacity: 0.35; }
   .assembly-plan-dimensions line {
-    fill: none; stroke: #67d8cb; stroke-width: 0.65; stroke-linecap: round;
+    fill: none; stroke: #3fcdc1; stroke-width: 0.65; stroke-linecap: round;
   }
   .assembly-plan-dimensions text {
-    fill: #dce7df; stroke: #202826; stroke-width: 0.75px;
-    paint-order: stroke fill; font-family: "IBM Plex Mono", monospace;
+    fill: #ecebe6; stroke: #0f1114; stroke-width: 0.75px;
+    paint-order: stroke fill; font-family: "Martian Mono", ui-monospace, monospace;
     font-weight: 600; letter-spacing: 0.04em;
   }
   .assembly-plan-cg-ring {
-    fill: none; stroke: #d5ff4f; stroke-width: 1.3;
+    fill: none; stroke: #5b95ff; stroke-width: 1.3;
   }
   .assembly-plan-cg line {
-    stroke: #d5ff4f; stroke-width: 0.65; stroke-linecap: round;
+    stroke: #5b95ff; stroke-width: 0.65; stroke-linecap: round;
   }
-  .assembly-plan-cg-point { fill: #d5ff4f; stroke: #101816; stroke-width: 0.8; }
+  .assembly-plan-cg-point { fill: #5b95ff; stroke: #0a0b0d; stroke-width: 0.8; }
   .assembly-plan-cg text {
-    fill: #d5ff4f; stroke: #202826; stroke-width: 0.7px; paint-order: stroke fill;
-    font-family: "IBM Plex Mono", monospace; font-weight: 700;
+    fill: #5b95ff; stroke: #0f1114; stroke-width: 0.7px; paint-order: stroke fill;
+    font-family: "Martian Mono", ui-monospace, monospace; font-weight: 700;
     letter-spacing: 0.04em;
   }
-  .assembly-plan-measured-cg-ring { fill: #101816; stroke: #ffffff; stroke-width: 1.4; }
-  .assembly-plan-measured-cg-dot { fill: #67d8cb; stroke: #101816; stroke-width: 0.8; }
-  .assembly-plan-measured-cg line { stroke: #67d8cb; stroke-width: 0.7; }
+  .assembly-plan-measured-cg-ring { fill: #0a0b0d; stroke: #ffffff; stroke-width: 1.4; }
+  .assembly-plan-measured-cg-dot { fill: #3fcdc1; stroke: #0a0b0d; stroke-width: 0.8; }
+  .assembly-plan-measured-cg line { stroke: #3fcdc1; stroke-width: 0.7; }
   .assembly-plan-measured-cg text {
-    fill: #ffffff; stroke: #202826; stroke-width: 0.7px; paint-order: stroke fill;
-    font-family: "IBM Plex Mono", monospace; font-weight: 700;
+    fill: #ffffff; stroke: #0f1114; stroke-width: 0.7px; paint-order: stroke fill;
+    font-family: "Martian Mono", ui-monospace, monospace; font-weight: 700;
     letter-spacing: 0.04em;
   }
   .assembly-plan-export-title {
-    fill: #d5ff4f; font-family: "IBM Plex Mono", monospace; font-weight: 700;
+    fill: #5b95ff; font-family: "Martian Mono", ui-monospace, monospace; font-weight: 700;
     letter-spacing: 0.08em;
   }
   .assembly-plan-export-boundary {
-    fill: #b8c5bf; font-family: "IBM Plex Mono", monospace; font-weight: 600;
+    fill: #c2c1bb; font-family: "Martian Mono", ui-monospace, monospace; font-weight: 600;
     letter-spacing: 0.035em;
   }
 `;
@@ -517,14 +517,14 @@ export function createStandaloneSchematicSvg(svgElement, metadata, serialize) {
   clone.setAttribute("viewBox", `${x} ${exportY} ${width} ${exportHeight}`);
   clone.setAttribute("width", "100%");
   clone.setAttribute("height", "100%");
-  clone.setAttribute("style", "display:block;width:100%;height:100%;background:#101816");
+  clone.setAttribute("style", "display:block;width:100%;height:100%;background:#0a0b0d");
 
   const background = createSvgElement("rect");
   background.setAttribute("x", String(x));
   background.setAttribute("y", String(exportY));
   background.setAttribute("width", String(width));
   background.setAttribute("height", String(exportHeight));
-  background.setAttribute("fill", "#101816");
+  background.setAttribute("fill", "#0a0b0d");
   clone.insertBefore(background, clone.querySelector("defs"));
 
   const exportTitle = createSvgElement("text");

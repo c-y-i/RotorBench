@@ -13,6 +13,8 @@ import {
   getPropellerVariant,
   getStackLevelsMm,
   getUniformModelScale,
+  getFrameDeckMm,
+  getStackTopMm,
 } from "./assemblyTransforms";
 
 const frame = {
@@ -53,8 +55,30 @@ const propeller = {
   estimatedFields: [],
 };
 
-test("motor roots use the frame mount centers after model normalization", () => {
-  expect(getMotorOriginsMm(frame, motor)).toEqual(getFrameMountPointsMm(frame));
+test("motor roots sit on top of the arm pads above the frame mount centers", () => {
+  const deck = getFrameDeckMm(frame);
+  expect(deck.armThickness).toBe(5);
+  expect(getMotorOriginsMm(frame, motor)).toEqual(
+    getFrameMountPointsMm(frame).map(([x, y, z]) => [x, y + deck.armThickness, z]),
+  );
+});
+
+test("the frame deck stacks electronics between the plates and the battery on top", () => {
+  const deck = getFrameDeckMm(frame);
+  expect(deck.armTop).toBeCloseTo(9.75);
+  expect(deck.topPlateBottom).toBeGreaterThan(deck.armTop + 15);
+  const stack = {
+    esc: { dimensionsMm: [40, 6, 40] },
+    flightController: { dimensionsMm: [36, 6, 36] },
+  };
+  const levels = getStackLevelsMm(frame, stack);
+  expect(levels.esc).toBeGreaterThan(deck.deckTop);
+  expect(levels.flightController).toBeGreaterThan(levels.esc + 6);
+  expect(getStackTopMm(frame, stack)).toBeLessThan(deck.topPlateBottom);
+  const battery = getBatteryPlacementMm(frame, { dimensionsMm: [35, 34, 75] }, stack);
+  expect(battery.origin[1]).toBeGreaterThan(deck.topPlateTop);
+  expect(battery.origin[0]).toBe(0);
+  expect(battery.origin[2]).toBeLessThanOrEqual(0);
 });
 
 test("explicit motor positions support a two-motor wing layout", () => {
@@ -109,7 +133,7 @@ test("imported models can match a complete catalog envelope with uniform scale",
   expect(getUniformModelScale(
     [0.2, 0.1, 0.2],
     [100, 50, 100],
-  )).toBeCloseTo(2);
+  )).toBeCloseTo(0.5);
   expect(getUniformModelScale(
     [0.2, 0.1, 0.2],
     null,
@@ -127,7 +151,9 @@ test("propellers sit above each motor shaft with alternating handedness", () => 
   origins.forEach((origin, index) => {
     expect(origin[0]).toBeCloseTo(motorOrigins[index][0]);
     expect(origin[2]).toBeCloseTo(motorOrigins[index][2]);
-    expect(origin[1]).toBeGreaterThan(motorOrigins[index][1] + motor.dimensionsMm[1]);
+    // Hubs seat on the bell: above the bell top, below the shaft tip.
+    expect(origin[1]).toBeGreaterThan(motorOrigins[index][1] + motor.dimensionsMm[1] * 0.5);
+    expect(origin[1]).toBeLessThan(motorOrigins[index][1] + motor.dimensionsMm[1]);
   });
 
   expect(origins.map((origin) => origin[3])).toEqual([

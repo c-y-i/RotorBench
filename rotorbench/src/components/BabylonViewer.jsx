@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera.js";
 import { Engine } from "@babylonjs/core/Engines/engine.js";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight.js";
+import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight.js";
+import { VertexBuffer } from "@babylonjs/core/Buffers/buffer.js";
 import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture.js";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial.js";
-import { Color3 } from "@babylonjs/core/Maths/math.color.js";
+import { Color3, Color4 } from "@babylonjs/core/Maths/math.color.js";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector.js";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder.js";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder.js";
@@ -22,18 +24,32 @@ import {
   getBatteryPlacementMm,
   getExplodedOffsetMm,
   getFallbackDimensionsMm,
+  getFrameDeckMm,
   getFrameMountPointsMm,
   getMotorMountOutlineMm,
   getMotorOriginsMm,
+  getMotorSeatHeightMm,
   getPropellerHubDiameterMm,
-  getPropellerOriginsMm,
   getPropellerSweepDiameterMm,
   getPropellerVariant,
-  getStackLevelsMm,
-  getUniformModelScale,
   MM_TO_SCENE,
+  STACK_GROMMET_MM,
   toSceneVectorMm,
 } from "../assembly/assemblyTransforms";
+import {
+  detectUnitScale,
+  getPointBounds,
+  getRotorFitScale,
+  measureFrameMounts,
+  measureRotorAnchor,
+} from "../assembly/modelAnchors";
+import {
+  createBatteryGeometry,
+  createBoardGeometry,
+  createFrameGeometry,
+  createMotorGeometry,
+  createPropellerGeometry,
+} from "../assembly/partGeometry";
 import { getCameraView } from "../assembly/cameraViews";
 import { supportsWebGL } from "../assembly/webglSupport";
 import { getFrameServoPositionsMm } from "../utils/frameHardware";
@@ -98,27 +114,61 @@ const getGroupBounds = (meshes) => {
   return hasFiniteBounds ? { min, max } : null;
 };
 
-const alignRootChildrenToBase = (root) => {
-  if (!root) return null;
-  const children = root.getChildMeshes().filter((mesh) => mesh.parent === root);
-  if (!children.length) return null;
-  const bounds = getGroupBounds(children);
-  if (!bounds) return null;
-  const centerX = (bounds.min.x + bounds.max.x) * 0.5;
-  const centerZ = (bounds.min.z + bounds.max.z) * 0.5;
-  children.forEach((mesh) => {
-    mesh.position.x -= centerX;
-    mesh.position.y -= bounds.min.y;
-    mesh.position.z -= centerZ;
-  });
-  return {
-    height: bounds.max.y - bounds.min.y,
-    width: bounds.max.x - bounds.min.x,
-    depth: bounds.max.z - bounds.min.z,
-  };
+// Bake every imported mesh's full node transform into its vertices once, so
+// clones placed under an assembly root keep the authored geometry exactly
+// (glTF node transforms and parent nodes are otherwise lost on re-parenting).
+// Returns the flat vertex positions of the whole model in model units.
+// glTF parts arrive as PBR with no environment map, so near-black carbon and
+// metal render as silhouettes against a dark backdrop. Lift them into a
+// readable carbon grey with a satin finish; texture detail is kept.
+const DARK_ALBEDO_FLOOR = 0.2;
+const liftDarkMaterial = (material) => {
+  if (!material || material.__carbonLifted) return;
+  material.__carbonLifted = true;
+  if ("metallic" in material) {
+    if (material.metallic == null || material.metallic > 0.4) material.metallic = 0.4;
+    if (material.roughness == null || material.roughness < 0.42) material.roughness = 0.42;
+  }
+  const color = material.albedoColor || material.diffuseColor;
+  if (!color) return;
+  const luminance = 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+  if (luminance < DARK_ALBEDO_FLOOR) {
+    const lift = DARK_ALBEDO_FLOOR - luminance;
+    color.r += lift;
+    color.g += lift;
+    color.b += lift * 1.12;
+  }
 };
 
-const createNormalizedInstance = ({
+const prepareSourceMeshes = (meshes) => {
+  if (meshes.__prepared) return meshes.__prepared;
+  const positions = [];
+  meshes.forEach((mesh) => {
+    if (!mesh?.getVerticesData) return;
+    mesh.computeWorldMatrix(true);
+    const world = mesh.getWorldMatrix().clone();
+    mesh.setParent(null);
+    mesh.position = Vector3.Zero();
+    mesh.rotationQuaternion = null;
+    mesh.rotation = Vector3.Zero();
+    mesh.scaling = new Vector3(1, 1, 1);
+    if (mesh.getTotalVertices?.() > 0) {
+      mesh.bakeTransformIntoVertices(world);
+      const data = mesh.getVerticesData(VertexBuffer.PositionKind);
+      if (data) {
+        for (let index = 0; index < data.length; index += 1) positions.push(data[index]);
+      }
+    }
+  });
+  meshes.__prepared = positions;
+  return positions;
+};
+
+// Place a cloned model so its root origin is the part's physical attachment
+// point: a rotor's spin axis at its base, a frame's pad-symmetric centre at its
+// bottom, any other part's footprint centre at its bottom. Units are corrected
+// to the scene (metres) and rotors are fitted to the catalogue diameter.
+const createAnchoredInstance = ({
   scene,
   sourceMeshes,
   componentType,
@@ -126,52 +176,83 @@ const createNormalizedInstance = ({
   index,
   position,
   variant = null,
+  anchorKind = "box",
   targetDimensionsMm = null,
+  rotorDiameterMm = null,
 }) => {
-  const root = new TransformNode(`${prefix}_${index}_root`, scene);
+  const positions = prepareSourceMeshes(sourceMeshes);
+  const bounds = getPointBounds(positions);
+  if (!bounds) return null;
+  const unit = detectUnitScale(bounds.size, targetDimensionsMm, MM_TO_SCENE);
+  let offset = [
+    -(bounds.min[0] + bounds.max[0]) / 2,
+    -bounds.min[1],
+    -(bounds.min[2] + bounds.max[2]) / 2,
+  ];
+  let fit = 1;
+  let anchor = null;
+  if (anchorKind === "rotor") {
+    anchor = measureRotorAnchor(positions);
+    if (anchor) {
+      offset = [-anchor.axis[0], -anchor.baseY, -anchor.axis[1]];
+      if (rotorDiameterMm) fit = getRotorFitScale(anchor.diameter * unit, rotorDiameterMm, MM_TO_SCENE);
+    }
+  } else if (anchorKind === "frame") {
+    anchor = measureFrameMounts(positions);
+    if (anchor) offset = [-anchor.center[0], -anchor.baseY, -anchor.center[1]];
+  }
+
   const rootName = `${prefix}_${index}_root`;
+  const root = new TransformNode(rootName, scene);
+  const pivot = new TransformNode(`${rootName}_pivot`, scene);
+  pivot.parent = root;
+  pivot.position = new Vector3(offset[0], offset[1], offset[2]);
   const clones = sourceMeshes.map((source, meshIndex) => {
+    if (!source?.clone || !(source.getTotalVertices?.() > 0)) return null;
     const clone = source.clone(`${rootName}_${meshIndex}_${source.name}`, null);
     if (!clone) return null;
-    clone.parent = root;
+    clone.parent = pivot;
     clone.isVisible = true;
     return clone;
   }).filter(Boolean);
-
   if (!clones.length) {
     root.dispose();
     return null;
   }
 
-  alignRootChildrenToBase(root);
-  const bounds = getGroupBounds(root.getChildMeshes());
-  const actualExtents = bounds
-    ? [
-        bounds.max.x - bounds.min.x,
-        bounds.max.y - bounds.min.y,
-        bounds.max.z - bounds.min.z,
-      ]
-    : null;
-  const normalizationScale = getUniformModelScale(
-    actualExtents,
-    targetDimensionsMm,
-  );
-  root.scaling = new Vector3(
-    normalizationScale,
-    normalizationScale,
-    normalizationScale,
-  );
-
+  const scale = unit * fit;
+  root.scaling = new Vector3(scale, scale, scale);
   const toFinite = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
   root.position = new Vector3(
     toFinite(position?.x ?? position?.[0]),
     toFinite(position?.y ?? position?.[1]),
     toFinite(position?.z ?? position?.[2]),
   );
+  const modelToMm = scale / MM_TO_SCENE;
   root.metadata = {
     componentType,
     propellerVariant: variant,
-    normalizationScale,
+    normalizationScale: scale,
+    anchorKind,
+    seatHeightMm: anchorKind === "rotor" && anchor
+      ? (anchor.seatY - anchor.baseY) * modelToMm
+      : null,
+    frameAnchor: anchorKind === "frame" && anchor
+      ? {
+          mountsMm: anchor.mounts.map(([x, y, z]) => [
+            x * modelToMm,
+            (y - anchor.baseY) * modelToMm,
+            z * modelToMm,
+          ]),
+          deckTopMm: (anchor.deckTop - anchor.baseY) * modelToMm,
+          topPlateTopMm: (anchor.topPlateTop - anchor.baseY) * modelToMm,
+        }
+      : null,
+    footprintMm: [
+      bounds.size[0] * modelToMm,
+      bounds.size[1] * modelToMm,
+      bounds.size[2] * modelToMm,
+    ],
   };
   tagFallbackMeshes(clones, componentType, variant);
   clones.forEach((mesh) => {
@@ -187,14 +268,14 @@ const getVisibleTopY = (root, fallbackY) => {
 };
 
 const createFrameFallback = (scene, frame = {}) => {
-  const root = new TransformNode("frame_fallback_root", scene);
   const dimensions = getFallbackDimensionsMm("frame", frame).map((value) => value * MM_TO_SCENE);
   const [width, height, depth] = dimensions;
   const mounts = getFrameMountPointsMm(frame).map((point) => toSceneVectorMm(point));
-  const carbon = createMaterial(scene, "frame_carbon", "#628178", true);
-  const edge = createMaterial(scene, "frame_edge", "#53d7c8", true);
+  const carbon = createMaterial(scene, "frame_carbon", "#26292e", true);
+  const edge = createMaterial(scene, "frame_edge", "#5a6069", true);
 
   if (frame.airframeShape === "wing") {
+    const root = new TransformNode("frame_fallback_root", scene);
     const wing = CreateCylinder("frame_fallback_wing", {
       height: Math.max(height * 0.1, 0.008),
       diameter: 1,
@@ -243,78 +324,11 @@ const createFrameFallback = (scene, frame = {}) => {
     return root;
   }
 
-  const deck = CreateBox("frame_fallback_deck", {
-    width: Math.min(width * 0.34, 0.08),
-    height: Math.max(height * 0.22, 0.004),
-    depth: Math.min(depth * 0.4, 0.1),
-  }, scene);
-  deck.parent = root;
-  deck.position.y = height * 0.5;
-  deck.material = carbon;
-
-  const armThickness = Math.max(width * 0.045, 0.009);
-  mounts.forEach((mount, index) => {
-    const dx = mount.x;
-    const dz = mount.z;
-    const length = Math.hypot(dx, dz);
-    const arm = CreateBox(`frame_fallback_arm_${index}`, {
-      width: length,
-      height: Math.max(height * 0.12, 0.0025),
-      depth: armThickness,
-    }, scene);
-    arm.parent = root;
-    arm.position = new Vector3(dx * 0.5, Math.max(mount.y, height * 0.15), dz * 0.5);
-    arm.rotation.y = -Math.atan2(dz, dx);
-    arm.material = carbon;
-
-    const cap = CreateCylinder(`frame_fallback_mount_${index}`, {
-      height: 0.002,
-      diameter: Math.max(armThickness * 1.7, 0.012),
-      tessellation: 24,
-    }, scene);
-    cap.parent = root;
-    cap.position = new Vector3(dx, Math.max(mount.y, height * 0.15) + 0.001, dz);
-    cap.material = edge;
+  return createFrameGeometry(scene, {
+    mounts: getFrameMountPointsMm(frame),
+    deck: getFrameDeckMm(frame),
+    frame,
   });
-
-  tagFallbackMeshes(root.getChildMeshes(), "frame");
-  root.metadata = { componentType: "frame", assemblyFallback: true };
-  return root;
-};
-
-const createMotorFallback = (scene, motor = {}, position, index) => {
-  const dimensions = getFallbackDimensionsMm("motor", motor).map((value) => value * MM_TO_SCENE);
-  const root = new TransformNode(`motor_${index}_root`, scene);
-  root.position = position;
-  const body = CreateCylinder(`motor_${index}_fallback_body`, {
-    height: Math.max(dimensions[1] * 0.62, 0.012),
-    diameter: Math.max(dimensions[0], 0.018),
-    tessellation: 28,
-  }, scene);
-  body.parent = root;
-  body.position.y = dimensions[1] * 0.31;
-  body.material = createMaterial(scene, `motor_${index}_body_mat`, "#485a55");
-
-  const cap = CreateCylinder(`motor_${index}_fallback_cap`, {
-    height: Math.max(dimensions[1] * 0.18, 0.004),
-    diameter: Math.max(dimensions[0] * 0.72, 0.015),
-    tessellation: 28,
-  }, scene);
-  cap.parent = root;
-  cap.position.y = dimensions[1] * 0.59;
-  cap.material = createMaterial(scene, `motor_${index}_cap_mat`, "#d4b23c");
-
-  const shaft = CreateCylinder(`motor_${index}_fallback_shaft`, {
-    height: Math.max(dimensions[1] * 0.22, 0.005),
-    diameter: 0.004,
-    tessellation: 16,
-  }, scene);
-  shaft.parent = root;
-  shaft.position.y = dimensions[1] * 0.8;
-  shaft.material = createMaterial(scene, `motor_${index}_shaft_mat`, "#c7d2cc");
-  tagFallbackMeshes(root.getChildMeshes(), "motor");
-  root.metadata = { componentType: "motor", assemblyFallback: true };
-  return root;
 };
 
 const createMotorLabel = (scene, root, motorLabel, index) => {
@@ -335,7 +349,7 @@ const createMotorLabel = (scene, root, motorLabel, index) => {
   context.clearRect(0, 0, 320, 128);
   context.fillStyle = "rgba(16, 24, 22, 0.9)";
   context.fillRect(5, 5, 310, 118);
-  context.strokeStyle = "#d5ff4f";
+  context.strokeStyle = "#8f7bff";
   context.lineWidth = 5;
   context.strokeRect(5, 5, 310, 118);
   context.textAlign = "center";
@@ -346,7 +360,7 @@ const createMotorLabel = (scene, root, motorLabel, index) => {
     160,
     50,
   );
-  context.fillStyle = motorLabel.spin === "CW" ? "#d5ff4f" : "#9ce5d8";
+  context.fillStyle = motorLabel.spin === "CW" ? "#ecebe6" : "#5b95ff";
   context.font = "700 28px monospace";
   context.fillText(motorLabel.spin || "SPIN N/A", 160, 92);
   texture.update();
@@ -367,71 +381,6 @@ const createMotorLabel = (scene, root, motorLabel, index) => {
   plane.isPickable = false;
   plane.metadata = { componentType: "motor-label" };
   return plane;
-};
-
-const createPropellerFallback = (
-  scene,
-  propeller = {},
-  position,
-  index,
-  propellerDirection = "props-out",
-) => {
-  const dimensions = getFallbackDimensionsMm("propeller", propeller).map((value) => value * MM_TO_SCENE);
-  const variant = getPropellerVariant(index, propellerDirection);
-  const root = new TransformNode(`prop_${index}_root`, scene);
-  const bladeMaterial = createMaterial(scene, `prop_${index}_blade_mat`, variant === "CW" ? "#f1f3e9" : "#9ce5d8");
-  const hubMaterial = createMaterial(scene, `prop_${index}_hub_mat`, "#212a27");
-
-  const hub = CreateCylinder(`prop_${index}_fallback_hub`, {
-    height: Math.max(dimensions[1] * 0.35, 0.003),
-    diameter: Math.max(
-      getPropellerHubDiameterMm(propeller) * MM_TO_SCENE,
-      0.006,
-    ),
-    tessellation: 24,
-  }, scene);
-  hub.parent = root;
-  hub.material = hubMaterial;
-
-  const bladeCount = Math.max(Number(propeller.bladeCount) || 3, 2);
-  for (let bladeIndex = 0; bladeIndex < bladeCount; bladeIndex += 1) {
-    const blade = CreateBox(`prop_${index}_fallback_blade_${bladeIndex}`, {
-      width: dimensions[0] * 0.44,
-      height: Math.max(dimensions[1] * 0.14, 0.0018),
-      depth: Math.max(dimensions[0] * 0.065, 0.005),
-    }, scene);
-    blade.parent = root;
-    const angle = (Math.PI * 2 * bladeIndex) / bladeCount + (variant === "CW" ? 0.08 : -0.08);
-    blade.position = new Vector3(Math.cos(angle) * dimensions[0] * 0.23, 0.001, Math.sin(angle) * dimensions[0] * 0.23);
-    blade.rotation.y = -angle;
-    blade.rotation.z = variant === "CW" ? -0.08 : 0.08;
-    blade.material = bladeMaterial;
-  }
-
-  alignRootChildrenToBase(root);
-  root.position = position;
-  tagFallbackMeshes(root.getChildMeshes(), "propeller", variant);
-  root.metadata = { componentType: "propeller", propellerVariant: variant, assemblyFallback: true };
-  return root;
-};
-
-const createBoardFallback = (scene, type, part = {}, level, label) => {
-  const fallbackType = type === "flight_controller" ? "flight_controller" : type;
-  const dimensions = getFallbackDimensionsMm(fallbackType, part).map((value) => value * MM_TO_SCENE);
-  const root = new TransformNode(`${type}_fallback_root`, scene);
-  root.position.y = level;
-  const board = CreateBox(`${type}_fallback_board`, {
-    width: Math.max(dimensions[0], 0.02),
-    height: Math.max(dimensions[1], 0.003),
-    depth: Math.max(dimensions[2], 0.02),
-  }, scene);
-  board.parent = root;
-  board.position.y = Math.max(dimensions[1], 0.004) * 0.5;
-  const color = type === "esc" ? "#b64313" : type === "receiver" ? "#236f63" : "#1f4037";
-  board.material = createMaterial(scene, `${type}_${label}_mat`, color);
-  tagFallbackMeshes(root.getChildMeshes(), type);
-  root.metadata = { componentType: type, assemblyFallback: true };
-  return root;
 };
 
 const createServoFallback = (scene, hardware, position, index) => {
@@ -458,30 +407,13 @@ const createServoFallback = (scene, hardware, position, index) => {
   }, scene);
   horn.parent = root;
   horn.position.y = Math.max(height, 0.009) + 0.001;
-  horn.material = createMaterial(scene, `servo_${index}_horn_mat`, "#d5ff4f");
+  horn.material = createMaterial(scene, `servo_${index}_horn_mat`, "#c2c1bb");
 
   tagFallbackMeshes(root.getChildMeshes(), "servo");
   root.metadata = { componentType: "servo", assemblyFallback: true };
   return root;
 };
 
-const createBatteryFallback = (scene, _battery = {}, placement) => {
-  const root = new TransformNode("battery_fallback_root", scene);
-  const [originX, originY, originZ] = toSceneVectorMm(placement.origin);
-  root.position = new Vector3(originX, originY, originZ);
-  const [width, height, depth] = placement.size.map((value) => value * MM_TO_SCENE);
-  const body = CreateBox("battery_fallback_body", {
-    width: Math.max(width, 0.02),
-    height: Math.max(height, 0.012),
-    depth: Math.max(depth, 0.02),
-  }, scene);
-  body.parent = root;
-  body.position.y = Math.max(height, 0.012) * 0.5;
-  body.material = createMaterial(scene, "battery_fallback_mat", "#be4b12");
-  tagFallbackMeshes(root.getChildMeshes(), "battery");
-  root.metadata = { componentType: "battery", assemblyFallback: true };
-  return root;
-};
 
 /**
  * BabylonViewer component
@@ -532,7 +464,7 @@ const BabylonViewer = ({
   clearedComponents = [], // array of component type strings to remove (e.g. ['frame','motor'])
   estimatedCgMm = null,
   measuredCgMm = null,
-  backgroundColor = "#2d2d44" // hex color for scene background
+  backgroundColor = "#0a0b0d" // hex color for scene background
 }) => {
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
@@ -551,6 +483,8 @@ const BabylonViewer = ({
   const previousUrlsRef = useRef(null);
   const pendingLoadsRef = useRef(0);
   const [cameraStatus, setCameraStatus] = useState({ alpha: 0, beta: 0, radius: 0 });
+  const debugRef = useRef(debug);
+  debugRef.current = debug;
   const [sceneMetrics, setSceneMetrics] = useState({
     meshCount: 0,
     maxDim: 0,
@@ -600,12 +534,12 @@ const BabylonViewer = ({
 
     const scale = unitScaleRef.current || FIXED_UNIT_SCALE;
     const status = fitOverlayStatusRef.current || {};
-    const propellerColor = status.propellerConflict ? "#e95418"
-      : status.propellerMeasured ? "#68d8c9"
-        : status.propellerKnown ? "#d5ff4f" : "#9aa59f";
-    const motorColor = status.motorConflict ? "#e95418"
-      : status.motorMeasured ? "#68d8c9"
-        : status.motorKnown ? "#d5ff4f" : "#9aa59f";
+    const propellerColor = status.propellerConflict ? "#ff5f66"
+      : status.propellerMeasured ? "#3fcdc1"
+        : status.propellerKnown ? "#5b95ff" : "#94948f";
+    const motorColor = status.motorConflict ? "#ff5f66"
+      : status.motorMeasured ? "#3fcdc1"
+        : status.motorKnown ? "#5b95ff" : "#94948f";
     const propellerMaterial = createMaterial(
       scene,
       "__fit_overlay_prop_material",
@@ -761,7 +695,7 @@ const BabylonViewer = ({
             { points },
             scene,
           );
-          cross.color = Color3.FromHexString("#67d8cb");
+          cross.color = Color3.FromHexString("#3fcdc1");
           cross.renderingGroupId = 2;
           cross.isPickable = false;
           cross.alwaysSelectAsActiveMesh = true;
@@ -771,9 +705,9 @@ const BabylonViewer = ({
       }
     };
 
-    addMarker("estimated", estimatedCgMm, "#d5ff4f", 0.038);
+    addMarker("estimated", estimatedCgMm, "#5b95ff", 0.038);
     if (measured) {
-      addMarker("measured", measured, "#67d8cb", 0.03);
+      addMarker("measured", measured, "#3fcdc1", 0.03);
       const connector = CreateLines(
         "__cg_marker_comparison_line",
         {
@@ -792,7 +726,7 @@ const BabylonViewer = ({
         },
         scene,
       );
-      connector.color = Color3.FromHexString("#67d8cb");
+      connector.color = Color3.FromHexString("#3fcdc1");
       connector.renderingGroupId = 2;
       connector.isPickable = false;
       connector.alwaysSelectAsActiveMesh = true;
@@ -905,6 +839,11 @@ const BabylonViewer = ({
       return;
     }
     const scene = new Scene(engine);
+    // glTF and the catalogue both use a right-handed frame with the nose at
+    // -Z. A left-handed scene mirrors every model (CW props read as CCW and
+    // left motors render on the right), so the viewer matches the data.
+    scene.useRightHandedSystem = true;
+    if (import.meta.env.DEV) window.__rotorbenchScene = scene;
     engineRef.current = engine;
     sceneRef.current = scene;
 
@@ -938,17 +877,28 @@ const BabylonViewer = ({
     canvas.addEventListener("wheel", resumeAutoRotation, { passive: true });
 
     // Lighting - brighter and more directional for better visibility
-    const hemiLight = new HemisphericLight("hemi", new Vector3(0, 1, 0), scene);
-    hemiLight.intensity = 0.8;
-    const hemiLight2 = new HemisphericLight("hemi2", new Vector3(0, -1, 0.5), scene);
-    hemiLight2.intensity = 0.5; // Fill light from below/side
+    const hemiLight = new HemisphericLight("hemi", new Vector3(0.2, 1, 0.1), scene);
+    hemiLight.intensity = 0.9;
+    hemiLight.groundColor = new Color3(0.24, 0.23, 0.3);
+    const keyLight = new DirectionalLight("key", new Vector3(-0.45, -1, -0.35), scene);
+    keyLight.intensity = 1.4;
+    const rimLight = new DirectionalLight("rim", new Vector3(0.6, -0.25, 0.8), scene);
+    rimLight.intensity = 0.7;
+    rimLight.diffuse = new Color3(0.72, 0.68, 1);
 
     // Render loop
     engine.runRenderLoop(() => {
       // Orbit the whole model. Rotating each mesh independently tears an
       // assembly apart because every part has a different local origin.
       if (autoRotateRef.current && !scene.__userInteracting) camera.alpha += 0.0014;
-      setCameraStatus({ alpha: camera.alpha, beta: camera.beta, radius: camera.radius });
+      // Debug readout only: React state at 60 Hz re-renders the whole viewer.
+      if (debugRef.current) {
+        const now = performance.now();
+        if (now - (scene.__lastCameraStatusAt || 0) > 250) {
+          scene.__lastCameraStatusAt = now;
+          setCameraStatus({ alpha: camera.alpha, beta: camera.beta, radius: camera.radius });
+        }
+      }
       scene.render();
     });
 
@@ -1129,6 +1079,9 @@ const BabylonViewer = ({
     const shiftNode = (node) => {
       if (!node || shifted.has(node) || !node.position) return;
       node.position.y += offset;
+      if (Number.isFinite(node.metadata?.assembledY)) {
+        node.metadata.assembledY += offset;
+      }
       shifted.add(node);
     };
 
@@ -1225,8 +1178,10 @@ const BabylonViewer = ({
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
-    const bgColor = Color3.FromHexString(backgroundColor);
-    scene.clearColor = bgColor.toColor4(1.0);
+    // "transparent" lets the page's own ground show through the canvas.
+    scene.clearColor = backgroundColor === "transparent"
+      ? new Color4(0, 0, 0, 0)
+      : Color3.FromHexString(backgroundColor).toColor4(1.0);
   }, [backgroundColor]);
 
   // Clear components when clearedComponents changes (separate effect to handle toggles)
@@ -1475,7 +1430,11 @@ const BabylonViewer = ({
         if (!sceneInstance || sceneInstance.isDisposed) {
           return null;
         }
-        const result = await ImportMeshAsync(null, "", normalizedUrl, sceneInstance);
+        // Babylon 8 module API: (source, scene, options). The model service
+        // URLs carry a query string, so name the glTF binary plugin explicitly.
+        const result = await ImportMeshAsync(normalizedUrl, sceneInstance, {
+          pluginExtension: ".glb",
+        });
         if (scene.__currentLoadSession !== loadSession) {
           result.meshes.forEach(m => {
             if (!m.name.startsWith("__")) m.dispose();
@@ -1484,8 +1443,16 @@ const BabylonViewer = ({
         }
 
         const newMeshes = result.meshes.filter(m => !m.name.startsWith("__"));
-        applyGroundShiftToMeshes(newMeshes);
         const isSample = isSampleAssemblyUrl(url);
+        // The sample assembly is authored with its own finish; only catalog
+        // parts get the dark-material lift.
+        if (!isSample) {
+          newMeshes.forEach((m) => {
+            liftDarkMaterial(m.material);
+            m.material?.subMaterials?.forEach(liftDarkMaterial);
+          });
+        }
+        applyGroundShiftToMeshes(newMeshes);
 
         newMeshes.forEach(m => {
           const baseMetadata = m.metadata || {};
@@ -1538,20 +1505,40 @@ const BabylonViewer = ({
 
     // Load non-motor components first (centered) - skip if in clearedComponents
     const frameUrlToLoad = dynamicUrlsToLoad.find(url => url === currentUrls.frameUrl && url);
+    // Shared vertical layout every later step builds on. A loaded frame model
+    // replaces the catalogue estimate with the pads and plates it really has.
+    const catalogDeck = getFrameDeckMm(assemblySpec.frame || {});
+    scene.__frameLayout = {
+      motorOriginsMm: assemblySpec.frame ? getMotorOriginsMm(assemblySpec.frame, assemblySpec.motor || {}) : [],
+      deckTopMm: catalogDeck.deckTop,
+      topPlateTopMm: catalogDeck.topPlateTop,
+      measured: false,
+    };
     const handleFrameLoaded = async (loadedMeshes) => {
-      if (frameCornerPositions.length === 0) return;
       unitScaleRef.current = FIXED_UNIT_SCALE;
-      const normalizedRoot = createNormalizedInstance({
+      const normalizedRoot = createAnchoredInstance({
         scene,
         sourceMeshes: loadedMeshes || [],
         componentType: "frame",
         prefix: "frame",
         index: 0,
         position: Vector3.Zero(),
-        targetDimensionsMm: assemblySpec.frame?.dimensionsMm,
+        anchorKind: Number(assemblySpec.frame?.motorCount || 4) === 4 ? "frame" : "box",
+        targetDimensionsMm: assemblySpec.frame?.dimensionsMm
+          || getFallbackDimensionsMm("frame", assemblySpec.frame || {}),
       });
       if (normalizedRoot) {
         scene.__frameRoot = normalizedRoot;
+        const measured = normalizedRoot.metadata?.frameAnchor;
+        if (measured?.mountsMm?.length === scene.__frameLayout.motorOriginsMm.length) {
+          // Keep the catalogue's corner order; take each pad from the model.
+          scene.__frameLayout = {
+            motorOriginsMm: measured.mountsMm,
+            deckTopMm: measured.deckTopMm,
+            topPlateTopMm: measured.topPlateTopMm,
+            measured: true,
+          };
+        }
         loadedMeshes.forEach((mesh) => mesh.dispose());
       }
     };
@@ -1590,55 +1577,56 @@ const BabylonViewer = ({
     const receiverSpec = assemblySpec.receiver || {};
     const unitScale = unitScaleRef.current || FIXED_UNIT_SCALE;
 
+    const isStale = () => scene.__currentLoadSession !== loadSession || scene.isDisposed;
+
     const loadStackComponents = async () => {
       const stackDefinitions = [
         { url: escUrl, fallbackSpec: escSpec, type: "esc", key: "esc" },
         { url: fcUrl, fallbackSpec: flightControllerSpec, type: "flight_controller", key: "flightController" },
         { url: receiverUrl, fallbackSpec: receiverSpec, type: "receiver", key: "receiver" },
       ];
-      const levels = getStackLevelsMm(frameSpec, {
-        esc: escSpec,
-        flightController: flightControllerSpec,
-        receiver: receiverSpec,
-      });
       const active = stackDefinitions.filter((entry) =>
         !clearedComponents.includes(entry.type) && (entry.url || entry.fallbackSpec?.id)
       );
       active.forEach((entry) => disposeComponentType(entry.type));
 
-      const frameRoot = scene.__frameRoot
-        || (scene.transformNodes || []).find((node) => node.name === "frame_fallback_root");
-      const frameBounds = frameRoot ? getGroupBounds(frameRoot.getChildMeshes()) : null;
-      let nextLevelY = frameBounds?.max.y ?? levels.esc * unitScale;
-      nextLevelY += 1 * unitScale;
+      // The stack stands on the centre plate, on grommets, between standoffs.
+      const deckTopMm = scene.__frameLayout?.deckTopMm ?? getFrameDeckMm(frameSpec).deckTop;
+      let nextLevelY = (deckTopMm + STACK_GROMMET_MM) * unitScale;
+      let stackTopY = deckTopMm * unitScale;
 
       for (const entry of active) {
-        const mount = entry.key === "esc" ? escMountingPoint : entry.key === "flightController" ? fcMountingPoint : receiverMountingPoint;
-        const placement = new Vector3(-mount[0] * unitScale, nextLevelY, -mount[2] * unitScale);
+        const placement = new Vector3(0, nextLevelY, 0);
+        const dimensions = getFallbackDimensionsMm(entry.type, entry.fallbackSpec);
         let root = null;
         if (entry.url) {
           const meshes = await loadSingle(entry.url, null, entry.type);
+          if (isStale()) return;
           if (meshes?.length) {
-            root = createNormalizedInstance({
+            root = createAnchoredInstance({
               scene,
               sourceMeshes: meshes,
               componentType: entry.type,
               prefix: entry.key,
               index: 0,
               position: placement,
-              targetDimensionsMm: entry.fallbackSpec?.dimensionsMm,
+              targetDimensionsMm: entry.fallbackSpec?.dimensionsMm || dimensions,
             });
             meshes.forEach((mesh) => mesh.dispose());
           }
-        } else if (entry.fallbackSpec?.id) {
-          root = createBoardFallback(scene, entry.type, entry.fallbackSpec, nextLevelY, entry.key);
+        }
+        if (!root && entry.fallbackSpec?.id) {
+          root = createBoardGeometry(scene, entry.type, entry.fallbackSpec, dimensions, entry.key);
+          root.position = placement;
         }
         await waitForSceneFrame();
-        const fallbackHeight = getFallbackDimensionsMm(entry.type, entry.fallbackSpec)[1] * unitScale;
-        const measuredTop = getVisibleTopY(root, nextLevelY + fallbackHeight);
-        nextLevelY = (Number.isFinite(measuredTop) ? measuredTop : nextLevelY + fallbackHeight) + (3.5 * unitScale);
+        if (isStale()) return;
+        const fallbackTop = nextLevelY + dimensions[1] * unitScale;
+        const measuredTop = getVisibleTopY(root, fallbackTop);
+        stackTopY = Number.isFinite(measuredTop) ? measuredTop : fallbackTop;
+        nextLevelY = stackTopY + (3 * unitScale);
       }
-      scene.__stackTopY = Number.isFinite(nextLevelY) ? nextLevelY : frameBounds?.max.y || 0;
+      scene.__stackTopY = stackTopY;
     };
     const loadBattery = async () => {
       if (clearedComponents.includes("battery") || (!batteryUrl && !batterySpec?.id)) return;
@@ -1648,38 +1636,45 @@ const BabylonViewer = ({
         flightController: flightControllerSpec,
         receiver: receiverSpec,
       });
-      const batteryOrigin = toSceneVectorMm(batteryPlacement.origin);
       await waitForSceneFrame();
-      const stackMeshes = scene.meshes.filter((mesh) =>
-        ["esc", "flight_controller", "receiver"].includes(mesh.metadata?.componentType)
+      if (isStale()) return;
+      // The pack straps onto the top plate; a stack that pokes through the
+      // top plate lifts it, so the pack never intersects the electronics.
+      const topPlateY = (scene.__frameLayout?.topPlateTopMm ?? batteryPlacement.origin[1]) * unitScale;
+      const supportY = Math.max(
+        topPlateY,
+        Number.isFinite(scene.__stackTopY) ? scene.__stackTopY : 0,
       );
-      const stackBounds = getGroupBounds(stackMeshes);
-      const supportTop = stackBounds?.max.y ?? scene.__stackTopY ?? 0;
-      const supportY = Number.isFinite(supportTop) ? supportTop : 0;
-      batteryOrigin[1] = supportY + (1 * unitScale);
+      const batteryOrigin = new Vector3(
+        batteryPlacement.origin[0] * unitScale,
+        supportY + 0.5 * unitScale,
+        batteryPlacement.origin[2] * unitScale,
+      );
+      let batteryRoot = null;
       if (batteryUrl) {
         const meshes = await loadSingle(batteryUrl, null, "battery");
+        if (isStale()) return;
         if (meshes?.length) {
-          createNormalizedInstance({
+          batteryRoot = createAnchoredInstance({
             scene,
             sourceMeshes: meshes,
             componentType: "battery",
             prefix: "battery",
             index: 0,
             position: batteryOrigin,
-            targetDimensionsMm: batterySpec?.dimensionsMm,
+            targetDimensionsMm: batterySpec?.dimensionsMm || batteryPlacement.size,
           });
           meshes.forEach((mesh) => mesh.dispose());
+          // Packs lie along the aircraft: turn a model authored across it.
+          const footprint = batteryRoot?.metadata?.footprintMm;
+          if (footprint && footprint[0] > footprint[2] * 1.15) {
+            batteryRoot.rotation.y = Math.PI / 2;
+          }
         }
-      } else {
-        createBatteryFallback(scene, batterySpec, {
-          ...batteryPlacement,
-          origin: [
-            batteryOrigin[0] / unitScale,
-            batteryOrigin[1] / unitScale,
-            batteryOrigin[2] / unitScale,
-          ],
-        });
+      }
+      if (!batteryRoot) {
+        batteryRoot = createBatteryGeometry(scene, batteryPlacement.size);
+        batteryRoot.position = batteryOrigin;
       }
     };
 
@@ -1688,6 +1683,7 @@ const BabylonViewer = ({
       const positions = getFrameServoPositionsMm(frameSpec);
       if (positions.length === 0 || !frameSpec.servoHardware) return;
       await waitForFrameReady();
+      if (isStale()) return;
       disposeComponentType("servo");
       scene.__servoRoots = positions.map((position, index) => (
         createServoFallback(
@@ -1704,10 +1700,13 @@ const BabylonViewer = ({
       const canBuildFallback = Boolean(motorSpec?.id);
       if (!motorUrl && !canBuildFallback) return;
       await waitForFrameReady();
+      if (isStale()) return;
 
-      const motorOriginsMm = frameSpec?.size || assemblySpec.frame
-        ? getMotorOriginsMm(frameSpec, motorSpec)
-        : computeMotorPositions(frameCornerPositions, motorMountingPoint).map((p) => [p.x, p.y, p.z]);
+      const motorOriginsMm = scene.__frameLayout?.motorOriginsMm?.length
+        ? scene.__frameLayout.motorOriginsMm
+        : frameSpec?.size || assemblySpec.frame
+          ? getMotorOriginsMm(frameSpec, motorSpec)
+          : computeMotorPositions(frameCornerPositions, motorMountingPoint).map((p) => [p.x, p.y, p.z]);
       if (motorOriginsMm.length === 0) return;
       disposeComponentType("motor");
 
@@ -1721,19 +1720,23 @@ const BabylonViewer = ({
       );
 
       const motorRoots = [];
+      const motorDimensions = getFallbackDimensionsMm("motor", motorSpec);
       if (motorUrl) {
         const meshes = await loadSingle(motorUrl, null, "motor");
+        if (isStale()) return;
         const usable = (meshes || []).filter((mesh) => !mesh.name.startsWith("__"));
         if (usable.length) {
           positions.forEach((position, index) => {
-            const root = createNormalizedInstance({
+            const root = createAnchoredInstance({
               scene,
               sourceMeshes: usable,
               componentType: "motor",
               prefix: "motor",
               index,
               position,
-              targetDimensionsMm: motorSpec?.dimensionsMm,
+              anchorKind: "rotor",
+              targetDimensionsMm: motorDimensions,
+              rotorDiameterMm: motorDimensions[0],
             });
             if (root) motorRoots.push(root);
           });
@@ -1741,8 +1744,9 @@ const BabylonViewer = ({
         }
       } else {
         positions.forEach((position, index) => {
-          const root = createMotorFallback(scene, motorSpec, position, index);
-          if (root) motorRoots.push(root);
+          const root = createMotorGeometry(scene, motorSpec, motorDimensions, index);
+          root.position = position;
+          motorRoots.push(root);
         });
       }
       scene.__motorRoots = motorRoots.sort((a, b) => a.name.localeCompare(b.name));
@@ -1756,14 +1760,13 @@ const BabylonViewer = ({
       if (clearedComponents.includes("propeller")) return;
       if (!propellerUrl && !propellerCWUrl && !propellerCCWUrl && !propellerSpec?.id) return;
       await motorAssemblyPromise;
+      if (isStale()) return;
       disposeComponentType("propeller");
 
-      const originValues = getPropellerOriginsMm(
-        frameSpec,
-        motorSpec,
-        propellerSpec,
-        propellerDirection,
-      );
+      const originValues = (scene.__frameLayout?.motorOriginsMm?.length
+        ? scene.__frameLayout.motorOriginsMm
+        : getMotorOriginsMm(frameSpec, motorSpec)
+      ).map((origin) => [origin[0], origin[1] + getMotorSeatHeightMm(motorSpec), origin[2]]);
       const sources = {};
       if (propellerCWUrl) sources.CW = (await loadSingle(propellerCWUrl, null, "propeller"))?.filter((mesh) => !mesh.name.startsWith("__")) || [];
       if (propellerCCWUrl) sources.CCW = (await loadSingle(propellerCCWUrl, null, "propeller"))?.filter((mesh) => !mesh.name.startsWith("__")) || [];
@@ -1773,22 +1776,29 @@ const BabylonViewer = ({
 
       const motorRoots = (scene.__motorRoots || []).sort((a, b) => a.name.localeCompare(b.name));
       await waitForSceneFrame();
-      const propellerHeightMm = getFallbackDimensionsMm("propeller", propellerSpec)[1];
+      if (isStale()) return;
+      const propellerDimensions = getFallbackDimensionsMm("propeller", propellerSpec);
+      const sweepDiameterMm = getPropellerSweepDiameterMm(propellerSpec);
       const mountedRoots = [];
       originValues.forEach((origin, index) => {
         const variant = getPropellerVariant(index, propellerDirection);
         const meshes = sources[variant]?.length ? sources[variant] : sources[variant === "CW" ? "CCW" : "CW"] || [];
         const motorRoot = motorRoots[index];
-        const motorTopY = getVisibleTopY(
-          motorRoot,
-          (origin[1] + propellerHeightMm) * unitScale,
-        );
-        const clearance = 0.65 * unitScale;
+        // The hub seats on the bell of the motor it is mounted on: the same
+        // X/Z axis, and the bell seat measured from that motor's own geometry.
+        const seatMm = Number.isFinite(motorRoot?.metadata?.seatHeightMm)
+          ? motorRoot.metadata.seatHeightMm
+          : getMotorSeatHeightMm(motorSpec);
         const position = motorRoot
-          ? new Vector3(motorRoot.position.x, motorTopY + clearance, motorRoot.position.z)
-          : new Vector3(origin[0] * unitScale, origin[1] * unitScale, origin[2] * unitScale);
+          ? new Vector3(
+              motorRoot.position.x,
+              motorRoot.position.y + (seatMm + 0.5) * unitScale,
+              motorRoot.position.z,
+            )
+          : new Vector3(origin[0] * unitScale, (origin[1] + 0.5) * unitScale, origin[2] * unitScale);
+        let root = null;
         if (meshes.length) {
-          const root = createNormalizedInstance({
+          root = createAnchoredInstance({
             scene,
             sourceMeshes: meshes,
             componentType: "propeller",
@@ -1796,19 +1806,20 @@ const BabylonViewer = ({
             index,
             position,
             variant,
-            targetDimensionsMm: propellerSpec?.dimensionsMm,
+            anchorKind: "rotor",
+            targetDimensionsMm: propellerDimensions,
+            rotorDiameterMm: sweepDiameterMm,
           });
-          if (root) mountedRoots.push(root);
-        } else {
-          const root = createPropellerFallback(
-            scene,
-            propellerSpec || {},
-            position,
-            index,
-            propellerDirection,
-          );
-          if (root) mountedRoots.push(root);
         }
+        if (!root) {
+          root = createPropellerGeometry(scene, propellerSpec || {}, {
+            diameterMm: sweepDiameterMm,
+            hubDiameterMm: getPropellerHubDiameterMm(propellerSpec),
+            hubHeightMm: Math.max(propellerDimensions[1], 4),
+          }, index, variant);
+          root.position = position;
+        }
+        mountedRoots.push(root);
       });
       scene.__propellerRoots = mountedRoots.sort((a, b) => a.name.localeCompare(b.name));
       [...(sources.CW || []), ...(sources.CCW || [])].forEach((mesh) => mesh.dispose());
@@ -1822,6 +1833,7 @@ const BabylonViewer = ({
         const motorAssemblyPromise = buildMotors();
         await buildPropellers(motorAssemblyPromise);
         await loadBattery();
+        if (isStale()) return;
         applyExplodedAssembly(scene, explodedRef.current);
         applyFitOverlay(scene, showFitOverlayRef.current);
       } finally {
@@ -1860,10 +1872,10 @@ const BabylonViewer = ({
       style={{
         width: "100%",
         height: "var(--babylon-viewer-height, clamp(320px, 52vh, 620px))",
-        border: "1px solid #222",
-        borderRadius: 8,
+        border: "1px solid var(--line)",
+        borderRadius: "var(--radius-panel)",
         overflow: "hidden",
-        background: "#111",
+        background: backgroundColor === "transparent" ? "transparent" : "var(--carbon-0)",
         position: "relative",
       }}
     >
@@ -1898,7 +1910,7 @@ const BabylonViewer = ({
           {Object.entries(loadStatuses).map(([url, info]) => (
             <div key={url} style={{ marginBottom: 4 }}>
               <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{url}</div>
-              <div style={{ color: info.status === 'success' ? '#4caf50' : info.status === 'error' ? '#f44336' : '#ffb300' }}>
+              <div style={{ color: info.status === 'success' ? '#4cc58f' : info.status === 'error' ? '#ff5f66' : '#ffa24a' }}>
                 {info.status}: {info.info}
               </div>
             </div>

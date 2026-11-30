@@ -2,14 +2,14 @@
 
 .page-header {
   padding: 16px 14px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--line);
 }
 
 .page-title {
   margin: 0;
   font-size: 24px;
   font-weight: 600;
-  color: #333;
+  color: var(--ink);
 }
 
 .analysis-content {
@@ -42,10 +42,11 @@
 
 .analysis-build-note strong {
   color: var(--ink);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
+  font-family: var(--font-label);
+  font-size: 12px;
   letter-spacing: 0.045em;
   text-transform: uppercase;
+  font-weight: 600;
 }
 
 .analysis-build-note p {
@@ -71,8 +72,8 @@
   height: 40px;
   border-radius: 50%;
   background: conic-gradient(from 0deg, transparent 0 30%, var(--brand) 72%);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
-  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), var(--ink-faint) 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), var(--ink-faint) 0);
   animation: spin 1s linear infinite;
 }
 
@@ -85,9 +86,9 @@
 .error-message {
   padding: 20px;
   margin: 20px;
-  background: #ffebee;
+  background: var(--danger-wash);
   border-radius: 8px;
-  color: #c62828;
+  color: var(--danger-text);
   text-align: center;
 }
 
@@ -186,10 +187,11 @@
 
 .analysis-empty-guide > strong {
   color: var(--ink);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-family: var(--font-label);
+  font-size: 13px;
   letter-spacing: 0.045em;
   text-transform: uppercase;
+  font-weight: 600;
 }
 
 .analysis-empty-guide ul {
@@ -224,7 +226,7 @@
   margin: 20px 14px 12px;
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: var(--ink);
 }
 
 /* Components Section */
@@ -238,7 +240,7 @@
   gap: 12px;
   padding: 12px 14px;
   margin: 8px 14px;
-  background: #f5f5f5;
+  background: var(--surface-raised);
   border-radius: 12px;
 }
 
@@ -254,19 +256,19 @@
 }
 
 .motor-icon {
-  background: #e3f2fd;
+  background: var(--plan-wash);
 }
 
 .propeller-icon {
-  background: #e8f5e9;
+  background: var(--surface-raised);
 }
 
 .battery-icon {
-  background: #fff3e0;
+  background: var(--warn-wash);
 }
 
 .fc-icon {
-  background: #f3e5f5;
+  background: var(--select-wash);
 }
 
 .component-info {
@@ -275,14 +277,14 @@
 
 .component-title {
   font-size: 12px;
-  color: #666;
+  color: var(--ink-faint);
   margin-bottom: 2px;
 }
 
 .component-value {
   font-size: 15px;
   font-weight: 600;
-  color: #333;
+  color: var(--ink);
 }
 
 /* Metrics Section */
@@ -296,14 +298,14 @@
   gap: 14px;
   padding: 14px;
   margin: 8px 14px;
-  background: white;
-  border: 1px solid #e0e0e0;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
   border-radius: 12px;
 }
 
 .metric-card.highlight {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: linear-gradient(135deg, var(--plan) 0%, var(--select) 100%);
+  color: var(--ink);
   border: none;
 }
 
@@ -316,11 +318,11 @@
   justify-content: center;
   font-size: 26px;
   flex-shrink: 0;
-  background: #f5f5f5;
+  background: var(--surface-raised);
 }
 
 .metric-card.highlight .metric-icon {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .metric-content {
@@ -329,36 +331,36 @@
 
 .metric-label {
   font-size: 13px;
-  color: #666;
+  color: var(--ink-faint);
   margin-bottom: 4px;
 }
 
 .metric-card.highlight .metric-label {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
 }
 
 .metric-value {
   font-size: 24px;
   font-weight: 700;
-  color: #333;
+  color: var(--ink);
 }
 
 .metric-value-large {
   font-size: 32px;
   font-weight: 700;
-  color: white;
+  color: var(--ink);
   line-height: 1;
   margin-bottom: 8px;
 }
 
 .metric-subtitle {
   font-size: 11px;
-  color: #999;
+  color: var(--ink-faint);
   margin-top: 2px;
 }
 
 .metric-card.highlight .metric-subtitle {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--ink);
 }
 
 .metric-badge {
@@ -367,7 +369,7 @@
   border-radius: 12px;
   font-size: 11px;
   font-weight: 600;
-  color: white;
+  color: var(--ink);
   margin-top: 8px;
 }
 
@@ -385,16 +387,16 @@
 
 .flight-card {
   padding: 14px;
-  background: white;
-  border: 1px solid #e0e0e0;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
   border-radius: 10px;
   text-align: center;
 }
 
 .flight-card.highlight {
   grid-column: span 2;
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  color: white;
+  background: linear-gradient(135deg, var(--select) 0%, var(--danger) 100%);
+  color: var(--ink);
   border: none;
 }
 
@@ -405,29 +407,29 @@
 
 .flight-label {
   font-size: 11px;
-  color: #666;
+  color: var(--ink-faint);
   margin-bottom: 6px;
 }
 
 .flight-card.highlight .flight-label {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
 }
 
 .flight-value {
   font-size: 18px;
   font-weight: 700;
-  color: #333;
+  color: var(--ink);
 }
 
 .flight-card.highlight .flight-value,
 .flight-card.highlight .flight-value-large {
-  color: white;
+  color: var(--ink);
 }
 
 .flight-value-large {
   font-size: 28px;
   font-weight: 700;
-  color: white;
+  color: var(--ink);
 }
 
 /* Chart Section */
@@ -436,8 +438,8 @@
 }
 
 .discharge-chart {
-  background: white;
-  border: 1px solid #e0e0e0;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 20px 10px;
   margin-top: 10px;
@@ -456,19 +458,19 @@
 }
 
 .validation-section.error {
-  background: #ffebee;
-  border: 1px solid #ef5350;
+  background: var(--danger-wash);
+  border: 1px solid var(--danger);
 }
 
 .validation-section.warning {
-  background: #fff3e0;
-  border: 1px solid #ffa726;
+  background: var(--warn-wash);
+  border: 1px solid var(--warn-line);
 }
 
 .validation-message {
   padding: 8px 0;
   font-size: 13px;
-  color: #333;
+  color: var(--ink);
 }
 
 /* Cost Section */
@@ -477,11 +479,11 @@
 }
 
 .cost-card {
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  background: linear-gradient(135deg, var(--ok-wash) 0%, var(--measured-wash) 100%);
   padding: 20px;
   border-radius: 12px;
   text-align: center;
-  color: white;
+  color: var(--ink);
 }
 
 .cost-label {
@@ -564,24 +566,24 @@
 }
 
 .component-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f9fcff 100%);
+  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--plan-wash) 100%);
 }
 
 .metric-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fcff 100%);
+  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--plan-wash) 100%);
 }
 
 .metric-card.highlight {
-  background: linear-gradient(135deg, #0f766e 0%, #0e8a7f 100%);
+  background: linear-gradient(135deg, var(--measured) 0%, var(--measured) 100%);
   border: 0;
 }
 
 .flight-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fcff 100%);
+  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--plan-wash) 100%);
 }
 
 .flight-card.highlight {
-  background: linear-gradient(135deg, #ea580c 0%, #fb923c 100%);
+  background: linear-gradient(135deg, var(--warn) 0%, var(--warn) 100%);
 }
 
 .metric-label,
@@ -599,22 +601,22 @@
 
 .discharge-chart {
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--plan-wash) 100%);
   box-shadow: var(--shadow-card);
 }
 
 .validation-section.error {
-  background: #fff4f4;
-  border-color: #f0c9c9;
+  background: var(--surface-raised);
+  border-color: var(--danger-line);
 }
 
 .validation-section.warning {
-  background: #fff7ec;
-  border-color: #f0d6a9;
+  background: var(--surface-raised);
+  border-color: var(--warn-line);
 }
 
 .cost-card {
-  background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+  background: linear-gradient(135deg, var(--measured) 0%, var(--measured) 100%);
   border: 0;
 }
 
@@ -634,8 +636,8 @@
   background: var(--surface-raised);
   border: 1px solid var(--line-strong);
   border-radius: 5px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  font-family: var(--font-label);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.035em;
   text-transform: uppercase;
@@ -686,13 +688,13 @@
 
   .app-container {
     max-width: none;
-    color: #000;
-    background: #fff;
+    color: var(--ink);
+    background: var(--surface-raised);
   }
 
   .page-header {
     padding: 0 0 12px;
-    border-bottom: 1px solid #bbb;
+    border-bottom: 1px solid var(--line);
   }
 
   .analysis-report {
@@ -701,9 +703,9 @@
 
   .analysis-summary {
     grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(90px, 0.55fr));
-    color: #000;
-    background: #fff;
-    border-color: #999;
+    color: var(--ink);
+    background: var(--surface-raised);
+    border-color: var(--line-strong);
   }
 
   .analysis-summary-verdict strong,
@@ -712,7 +714,7 @@
   .analysis-summary-stat span,
   .analysis-summary-verdict small,
   .analysis-summary-stat strong small {
-    color: #000;
+    color: var(--ink);
   }
 
   .analysis-summary-verdict,
@@ -722,7 +724,7 @@
   }
 
   .analysis-summary-stat {
-    border-color: #bbb;
+    border-color: var(--line);
   }
 
   .components-section,
@@ -741,10 +743,10 @@
   .cost-card,
   .validation-section,
   .discharge-chart {
-    color: #000;
-    background: #fff !important;
+    color: var(--ink);
+    background: var(--surface-raised) !important;
     box-shadow: none;
-    border: 1px solid #bbb;
+    border: 1px solid var(--line);
     animation: none;
   }
 
@@ -757,6 +759,6 @@
   .flight-value,
   .cost-label,
   .cost-value {
-    color: #000 !important;
+    color: var(--ink) !important;
   }
 }

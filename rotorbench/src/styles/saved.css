@@ -32,10 +32,10 @@
 }
 
 .saved-page .saved-card {
-  background: #fff;
-  border: 1px solid #e0e0e0;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.19);
   margin-bottom: 14px;
   transition: transform 0.15s ease;
 }
@@ -58,18 +58,18 @@
   font-size: 16px;
   font-weight: 700;
   margin: 0;
-  color: #222;
+  color: var(--ink);
 }
 
 .saved-page .saved-subtitle {
   font-size: 12px;
-  color: #777;
+  color: var(--ink-faint);
   margin: 4px 0;
 }
 
 .saved-page .saved-note {
   font-size: 13px;
-  color: #444;
+  color: var(--ink-soft);
   margin: 0;
 }
 
@@ -87,44 +87,44 @@
   padding: 6px 12px;
   font-size: 13px;
   border-radius: 8px;
-  border: 1px solid #ddd;
-  background: #f9f9f9;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
   cursor: pointer;
   transition: background 0.2s ease, transform 0.1s ease;
 }
 
 .saved-page .action-btn:hover {
-  background: #f1f1f1;
+  background: var(--surface-raised);
   transform: translateY(-1px);
 }
 
 .saved-page .action-btn.analysis {
-  background: #3b82f6;
-  color: white;
+  background: var(--plan);
+  color: var(--ink);
   border: none;
 }
 
 .saved-page .action-btn.analysis:hover {
-  background: #2563eb;
+  background: var(--plan);
 }
 
 .saved-page .action-btn.secondary {
-  background: #f5f5f5;
-  color: #333;
+  background: var(--surface-raised);
+  color: var(--ink);
 }
 
 .saved-page .action-btn.secondary:hover {
-  background: #eaeaea;
+  background: var(--surface);
 }
 
 .saved-page .action-btn.danger {
-  background: #ffe6e6;
-  color: #d33;
-  border: 1px solid #f2b5b5;
+  background: var(--danger-wash);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-line);
 }
 
 .saved-page .action-btn.danger:hover {
-  background: #ffcccc;
+  background: var(--danger-wash);
 }
 
 /* Expandable Component Grid */
@@ -134,22 +134,22 @@
   gap: 12px;
   margin-top: 10px;
   padding: 0 16px 16px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--line);
 }
 
 .saved-page .component-card {
   display: flex;
   align-items: center;
-  background: #fafafa;
+  background: var(--surface-raised);
   border-radius: 12px;
   padding: 12px 14px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .saved-page .component-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.19);
 }
 
 .saved-page .component-icon {
@@ -167,13 +167,13 @@
 }
 
 .saved-page .saved-tag {
-  color: #666;
+  color: var(--ink-faint);
   width: 140px;
   font-weight: 500;
 }
 
 .saved-page .saved-val {
-  color: #222;
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -186,18 +186,18 @@
   padding: 10px 18px;
   border-radius: 8px;
   font-weight: 500;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
   z-index: 1000;
 }
 
 .saved-page .message-bar.success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--ok-wash);
+  color: var(--measured-text);
 }
 
 .saved-page .message-bar.error {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--danger-wash);
+  color: var(--danger-text);
 }
 
 /* Page Header alignment */
@@ -255,7 +255,7 @@
 /* Refined saved builds look */
 .saved-page .saved-card {
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, #ffffff 0%, #f8fcff 100%);
+  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--plan-wash) 100%);
   box-shadow: var(--shadow-card);
 }
 
@@ -285,22 +285,22 @@
 
 .saved-page .action-btn.analysis {
   border: 0;
-  background: linear-gradient(135deg, var(--brand) 0%, #0e8a7f 100%);
-  color: #fff;
+  background: linear-gradient(135deg, var(--brand) 0%, var(--measured) 100%);
+  color: var(--ink);
 }
 
 .saved-page .action-btn.secondary {
-  background: #fff;
+  background: var(--surface-raised);
 }
 
 .saved-page .action-btn.danger {
-  background: #fff4f4;
-  border-color: #f0c9c9;
-  color: #a72222;
+  background: var(--surface-raised);
+  border-color: var(--danger-line);
+  color: var(--danger-text);
 }
 
 .saved-page .component-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fcff 100%);
+  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--plan-wash) 100%);
   border: 1px solid var(--line);
 }
 

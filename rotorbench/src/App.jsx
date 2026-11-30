@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import {
   BrowserRouter,
+  Navigate,
   Routes,
   Route,
   useLocation,
@@ -12,7 +13,6 @@ import RouteErrorBoundary from "./components/RouteErrorBoundary";
 const HomePage = lazy(() => import("./components/HomePage"));
 const BuildPage = lazy(() => import("./components/BuildPage"));
 const AnalysisPage = lazy(() => import("./components/AnalysisPage"));
-const UserProfilePage = lazy(() => import("./components/UserProfilePage"));
 const SavedConfigsPage = lazy(() => import("./components/SavedConfigsPage"));
 const LegalPage = lazy(() => import("./components/LegalPage"));
 const SetupPage = lazy(() => import("./components/SetupPage"));
@@ -96,9 +96,10 @@ function AppRoutes() {
           <Route path="/setup" element={<SetupPage />} />
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/analysis" element={<AnalysisPage />} />
-          <Route path="/profile" element={<UserProfilePage />} />
           <Route path="/saved" element={<SavedConfigsPage />} />
           <Route path="/legal" element={<LegalPage />} />
+          {/* Profiles were removed; old links land on the overview. */}
+          <Route path="/profile" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
     </RouteErrorBoundary>

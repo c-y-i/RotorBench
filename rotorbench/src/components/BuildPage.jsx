@@ -3,15 +3,16 @@ import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { useBuild } from "../context/BuildContext";
 import "../styles/home.css";
 import componentsData from "../data/components.json";
+import { DEFAULT_VIEWER_BACKGROUND, VIEWER_BACKGROUNDS } from "../data/viewerBackgrounds";
 import PartPicker from "./PartPicker";
 import ModelAssetAudit from "./ModelAssetAudit";
 import AssemblyNotes from "./AssemblyNotes";
+import AssemblyRunLog from "./AssemblyRunLog";
 import AssemblyStackMap from "./AssemblyStackMap";
 import AssemblyInterfaceMap from "./AssemblyInterfaceMap";
 import AssemblyCenterOfGravity from "./AssemblyCenterOfGravity";
 import MeasuredGeometryPanel from "./MeasuredGeometryPanel";
 import PropRotationMap from "./PropRotationMap";
-import API_BASE from "../config/api";
 import {
   physicalChecksFor,
   summarizePowerPath,
@@ -247,7 +248,6 @@ export default function BuildPage() {
       || storedDraft?.geometryOverrides,
     )
   ));
-  const userId = localStorage.getItem("userId");
   const [message, setMessage] = useState({ type: "", text: "" });
 
   // Component selections - initialize from context if available
@@ -370,7 +370,6 @@ export default function BuildPage() {
     const now = new Date().toISOString();
     const newBuild = {
       id: currentBuild?.id || workingBuildId,
-      userId,
       name: workingBuildName,
       note: buildNote,
       componentIds: {
@@ -392,29 +391,17 @@ export default function BuildPage() {
     // Synchronously write to Context for use by AnalysisPage / HomePage
     updateBuild(newBuild);
 
-    // Storage Logic (offline / online)
-    if (!userId || userId === "leo") {
-      const stored = readJsonStorage("offlineBuilds", []);
-      const localBuilds = Array.isArray(stored) ? stored : [];
-      const updatedBuilds = upsertBuild(localBuilds, newBuild);
-      if (!writeJsonStorage("offlineBuilds", updatedBuilds)) {
-        setMessage({ type: "error", text: "The browser could not save this build locally." });
-        return;
-      }
-      localStorage.removeItem(BUILD_DRAFT_KEY);
-      setMessage({ type: "success", text: "Build saved locally." });
-      setTimeout(() => { setMessage({ type: "", text: "" }); navigate("/"); }, 2000);
+    // Builds live in this browser; there are no accounts.
+    const stored = readJsonStorage("offlineBuilds", []);
+    const localBuilds = Array.isArray(stored) ? stored : [];
+    const updatedBuilds = upsertBuild(localBuilds, newBuild);
+    if (!writeJsonStorage("offlineBuilds", updatedBuilds)) {
+      setMessage({ type: "error", text: "The browser could not save this build locally." });
       return;
     }
-
-    const res = await fetch(`${API_BASE}/api/builds`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newBuild),
-    });
-    if (!res.ok) throw new Error(await res.text());
     localStorage.removeItem(BUILD_DRAFT_KEY);
-    navigate("/");
+    setMessage({ type: "success", text: "Build saved locally." });
+    setTimeout(() => { setMessage({ type: "", text: "" }); navigate("/"); }, 2000);
   };
 
   const createCurrentBuildConfig = () => (
@@ -475,7 +462,7 @@ export default function BuildPage() {
   const [resetKey, setResetKey] = useState(0);
   const [clearedComponents, setClearedComponents] = useState([]);
   const [showDebugStatus, setShowDebugStatus] = useState(false);
-  const [backgroundColor, setBackgroundColor] = useState("#2d2d44");
+  const [backgroundColor, setBackgroundColor] = useState(DEFAULT_VIEWER_BACKGROUND);
   const [cameraView, setCameraView] = useState("orbit");
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [explodedAssembly, setExplodedAssembly] = useState(
@@ -1352,23 +1339,9 @@ export default function BuildPage() {
                       value={backgroundColor}
                       onChange={(e) => setBackgroundColor(e.target.value)}
                     >
-                      <option value="#2d2d44">Dark gray</option>
-                      <option value="#111111">Black</option>
-                      <option value="#1a1a2e">Dark blue</option>
-                      <option value="#2c3e50">Slate blue</option>
-                      <option value="#34495e">Charcoal</option>
-                      <option value="#ffffff">White</option>
-                      <option value="#f5f5f5">Light gray</option>
-                      <option value="#e3f2fd">Light blue</option>
-                      <option value="#fff3e0">Light orange</option>
-                      <option value="#f1f8e9">Light green</option>
-                      <option value="#fce4ec">Light pink</option>
-                      <option value="#e8eaf6">Lavender</option>
-                      <option value="#fff9c4">Light yellow</option>
-                      <option value="#e0f2f1">Mint</option>
-                      <option value="#263238">Dark teal</option>
-                      <option value="#3e2723">Dark brown</option>
-                      <option value="#1b5e20">Dark green</option>
+                      {VIEWER_BACKGROUNDS.map(({ value, label }) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
                     </select>
                   </label>
                   <button
@@ -1557,6 +1530,14 @@ export default function BuildPage() {
               </div>
             )}
           </div>
+          {selectedFrame && (
+            <AssemblyRunLog
+              checks={viewerPlacementAudit.checks}
+              ready={assemblyReady}
+              loading={loadingModels}
+              partCount={buildEvidence.selectedCount}
+            />
+          )}
           {explodedAssembly && selectedFrame && (
             <>
               <div

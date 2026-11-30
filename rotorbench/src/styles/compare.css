@@ -38,7 +38,7 @@
   min-height: 44px;
   padding: 0 13px;
   border-radius: 5px;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.035em;
@@ -70,17 +70,17 @@
   background: var(--surface-raised);
   border: 1px solid var(--line);
   border-radius: 4px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  font-family: var(--font-label);
+  font-size: 11px;
   font-weight: 600;
   line-height: 30px;
   text-transform: uppercase;
 }
 
 .compare-filter[aria-pressed="true"] {
-  color: var(--signal-ink);
-  background: var(--signal);
-  border-color: var(--signal);
+  color: var(--select-text);
+  background: var(--select-wash);
+  border-color: var(--select-line);
 }
 
 .compare-filter:disabled {
@@ -100,13 +100,13 @@
   gap: 7px;
   padding: 17px;
   color: var(--sidebar-ink);
-  background: var(--ink);
+  background: var(--surface-sunken);
   border-radius: 8px;
 }
 
 .compare-build-headings span {
-  color: var(--signal);
-  font-family: "IBM Plex Mono", monospace;
+  color: var(--plan-text);
+  font-family: var(--font-label);
   font-size: 9px;
   font-weight: 600;
   text-transform: uppercase;
@@ -125,9 +125,9 @@
   gap: 5px;
   min-height: 28px;
   padding: 0 7px;
-  color: #c7d1cc;
-  background: #202b27;
-  border: 1px solid #4b5752;
+  color: var(--ink);
+  background: var(--surface-sunken);
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
   font-size: 8px;
   line-height: 1.3;
@@ -135,40 +135,40 @@
 
 .compare-build-statuses span.is-verified,
 .compare-build-statuses span.is-plan-ready {
-  color: var(--signal);
-  border-color: #63733e;
+  color: var(--ok-text);
+  border-color: var(--ok-line);
 }
 
 .compare-build-statuses span.is-conflict {
-  color: #ffb083;
-  border-color: #8b5137;
+  color: var(--warn-text);
+  border-color: var(--warn);
 }
 
 .compare-build-statuses span.is-measured {
-  color: #8ce8db;
-  border-color: #397c73;
+  color: var(--measured-text);
+  border-color: var(--measured);
 }
 
 .compare-build-statuses span.is-performance-estimated,
 .compare-build-statuses span.is-performance-available {
-  color: #a8e8df;
-  border-color: #397c73;
+  color: var(--measured-text);
+  border-color: var(--measured);
 }
 
 .compare-build-statuses span.is-performance-unavailable {
-  color: #ffb083;
-  border-color: #8b5137;
+  color: var(--warn-text);
+  border-color: var(--warn);
 }
 
 .compare-build-statuses span.is-envelope-above,
 .compare-build-statuses span.is-envelope-below {
-  color: #ffb083;
-  border-color: #8b5137;
+  color: var(--warn-text);
+  border-color: var(--warn);
 }
 
 .compare-build-statuses span.is-envelope-within {
-  color: #a8e8df;
-  border-color: #397c73;
+  color: var(--measured-text);
+  border-color: var(--measured);
 }
 
 .compare-build-statuses span.is-unverified,
@@ -176,12 +176,12 @@
 .compare-build-statuses span.is-plan-review,
 .compare-build-statuses span.is-pending,
 .compare-build-statuses span.is-performance-not-selected {
-  color: #f2d29d;
+  color: var(--warn-text);
 }
 
 .compare-build-statuses span.is-plan-invalid,
 .compare-build-statuses span.is-plan-blocked {
-  color: #ffadad;
+  color: var(--danger-text);
 }
 
 .compare-build-headings h2 {
@@ -193,7 +193,7 @@
 
 .compare-build-headings p {
   margin: 0;
-  color: #b6c2bc;
+  color: var(--ink);
   font-size: 11px;
 }
 
@@ -206,8 +206,8 @@
 
 .compare-build-headings button {
   color: var(--sidebar-ink);
-  background: #202b27;
-  border-color: #4b5752;
+  background: var(--surface-sunken);
+  border-color: var(--line-strong);
 }
 
 .compare-build-headings button:hover {
@@ -225,12 +225,12 @@
   display: none;
   margin: 0;
   color: var(--ink-soft);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-data);
   font-size: 9px;
 }
 
 .compare-table-wrap:focus-visible {
-  outline: 3px solid rgba(11, 118, 109, 0.5);
+  outline: 3px solid color-mix(in oklab, var(--measured) 22%, transparent);
   outline-offset: 2px;
 }
 
@@ -254,7 +254,7 @@
   z-index: 3;
   color: var(--ink-soft);
   background: var(--surface-soft);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -269,7 +269,7 @@
   background: var(--surface-raised);
   font-size: 11px;
   font-weight: 600;
-  box-shadow: 8px 0 12px -12px rgba(18, 28, 24, 0.42);
+  box-shadow: 8px 0 12px -12px rgba(0, 0, 0, 0.6);
 }
 
 .compare-table thead th:first-child {
@@ -285,7 +285,7 @@
   display: block;
   margin-top: 2px;
   color: var(--warn);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-label);
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -298,11 +298,11 @@
 }
 
 .compare-table tbody tr.is-changed {
-  background: #fffaf0;
+  background: var(--surface-raised);
 }
 
 .compare-table tbody tr.is-changed th {
-  background: #fffaf0;
+  background: var(--surface-raised);
 }
 
 .compare-table tbody tr:last-child th,
@@ -391,6 +391,6 @@
   }
 
   .compare-page {
-    color: #000;
+    color: var(--ink);
   }
 }

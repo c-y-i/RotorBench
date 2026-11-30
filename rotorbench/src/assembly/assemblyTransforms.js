@@ -149,12 +149,14 @@ export function getFallbackDimensionsMm(type, part = {}) {
   return [...COMPONENT_FALLBACK_DIMENSIONS_MM[type]];
 }
 
+// Uniform scale that brings a model's extents to the catalogue envelope:
+// target / actual, using the median axis so one odd axis cannot dominate.
 export function getUniformModelScale(actualExtents, targetDimensionsMm, unitScale = MM_TO_SCENE) {
   const actual = numericVector(actualExtents);
   const target = numericVector(targetDimensionsMm);
   if (!actual || !target || !Number.isFinite(unitScale) || unitScale <= 0) return 1;
   const ratios = actual
-    .map((value, index) => value / (target[index] * unitScale))
+    .map((value, index) => (target[index] * unitScale) / value)
     .filter((value) => Number.isFinite(value) && value > 0)
     .sort((left, right) => left - right);
   if (ratios.length !== 3) return 1;
@@ -235,10 +237,54 @@ export function getFrameMountPointsMm(frame = {}) {
   ];
 }
 
+// Vertical layout of a multirotor frame. Catalogue motor coordinates give the
+// arm plate's underside (the pad centre at the bottom of the carbon); motors
+// bolt onto the top of that plate, the stack stands on the centre plate
+// between the standoffs, and the battery straps onto the top plate.
+export function getFrameDeckMm(frame = {}) {
+  const mounts = getFrameMountPointsMm(frame);
+  const armBottom = mounts.length
+    ? Math.min(...mounts.map((mount) => mount[1]))
+    : 0;
+  const wheelbase = Number(frame.size) || COMPONENT_FALLBACK_DIMENSIONS_MM.frame[0];
+  const armThickness = Number(frame.armThicknessMm) > 0
+    ? Number(frame.armThicknessMm)
+    : frame.airframeShape === "wing" ? 2 : wheelbase >= 180 ? 5 : wheelbase >= 120 ? 4 : 3;
+  const armTop = armBottom + armThickness;
+  const declaredStandoff = Number(frame.standoffHeightMm);
+  const stackHeight = Number(frame.stackHeight);
+  const standoffHeight = declaredStandoff > 0
+    ? declaredStandoff
+    : stackHeight > 0
+      ? Math.min(Math.max(stackHeight - armThickness, 16), 36)
+      : Math.min(Math.max(wheelbase * 0.11, 14), 30);
+  const topPlateThickness = Number(frame.topPlateThicknessMm) > 0
+    ? Number(frame.topPlateThicknessMm)
+    : 2;
+  const topPlateBottom = armTop + standoffHeight;
+  return {
+    armBottom,
+    armThickness,
+    armTop,
+    deckTop: armTop,
+    standoffHeight,
+    topPlateBottom,
+    topPlateTop: topPlateBottom + topPlateThickness,
+  };
+}
+
 export function getMotorOriginsMm(frame, motor) {
-  // Imported models are normalized to a base-center anchor in the viewer.
-  // Frame corner coordinates therefore map directly to motor root positions.
-  return getFrameMountPointsMm(frame, motor);
+  // Motor roots sit on the top face of the arm pad, directly above the frame's
+  // mounting centre. Models are anchored at their base centre in the viewer.
+  const { armThickness } = getFrameDeckMm(frame);
+  return getFrameMountPointsMm(frame, motor).map(([x, y, z]) => [x, y + armThickness, z]);
+}
+
+// A prop hub seats on the bell, below the shaft and nut.
+export function getMotorSeatHeightMm(motor = {}) {
+  const seat = Number(motor.seatHeightMm);
+  if (Number.isFinite(seat) && seat > 0) return seat;
+  return getFallbackDimensionsMm("motor", motor)[1] * 0.62;
 }
 
 export function getPropellerOriginsMm(
@@ -247,26 +293,27 @@ export function getPropellerOriginsMm(
   propeller,
   direction = "props-out",
 ) {
+  // The hub anchor is measured from the prop geometry (its spin axis), so a
+  // prop always shares its motor's X/Z axis and seats on the bell.
   const motorOrigins = getMotorOriginsMm(frame, motor);
-  const motorHeightMm = getFallbackDimensionsMm("motor", motor)[1];
-  const propMount = numericVector(propeller?.mounting_point) || [0, 0, 0];
-  const shaftClearanceMm = 2;
+  const seatHeightMm = getMotorSeatHeightMm(motor);
+  const seatClearanceMm = 0.5;
 
-  return motorOrigins.map((origin, index) => {
-    const shaftTopY = origin[1] + motorHeightMm;
-    return [
-      origin[0] - propMount[0],
-      shaftTopY + shaftClearanceMm - propMount[1],
-      origin[2] - propMount[2],
-      getPropellerHandedness(MOTOR_CORNER_ORDER[index], direction),
-    ];
-  });
+  return motorOrigins.map((origin, index) => [
+    origin[0],
+    origin[1] + seatHeightMm + seatClearanceMm,
+    origin[2],
+    getPropellerHandedness(MOTOR_CORNER_ORDER[index], direction),
+  ]);
 }
 
+// Electronics stand on the centre plate on soft-mount grommets and stack
+// upwards between the standoffs.
+export const STACK_GROMMET_MM = 3;
+
 export function getStackLevelsMm(frame = {}, parts = {}) {
-  const frameHeight = getFallbackDimensionsMm("frame", frame)[1];
-  const startY = Math.max(Number(frame.stackHeight) || 0, frameHeight + 3);
-  const gap = 1.5;
+  const startY = getFrameDeckMm(frame).deckTop + STACK_GROMMET_MM;
+  const gap = 3;
   let top = startY;
 
   return ["esc", "flightController", "receiver"].reduce((levels, type) => {
@@ -290,19 +337,22 @@ export function getStackTopMm(frame = {}, parts = {}) {
       parts[type],
     )[1];
     return Math.max(top, level + height);
-  }, getFallbackDimensionsMm("frame", frame)[1]);
+  }, getFrameDeckMm(frame).deckTop);
 }
 
+// The pack straps onto the top plate (or onto a stack tall enough to poke
+// through it), lying along the aircraft. X/Z keep the catalogue strap offset
+// and the usual slight forward bias, so the CG estimate and the 3D agree.
 export function getBatteryPlacementMm(frame = {}, battery = {}, parts = {}) {
   const frameDims = getFallbackDimensionsMm("frame", frame);
   const batteryDims = getFallbackDimensionsMm("battery", battery);
-  const frameTop = getStackTopMm(frame, parts);
+  const deck = getFrameDeckMm(frame);
+  const support = Math.max(deck.topPlateTop, getStackTopMm(frame, parts));
   const mount = numericVector(battery.mounting_point) || [0, 0, 0];
-
   return {
     origin: [
       mount[0],
-      frameTop + 2 - mount[1],
+      support + 0.5,
       mount[2] - Math.min(frameDims[2] * 0.15, 18),
     ],
     size: batteryDims,
@@ -362,9 +412,9 @@ export function buildViewerPlacementAudit(frame = null, parts = {}) {
   const motorsAligned = motorOrigins.length === mountCount
     && motorOrigins.length > 0
     && motorOrigins.every((origin, index) => (
-      origin.every((value, axis) => (
-        Math.abs(value - mounts[index][axis]) < 1e-9
-      ))
+      Math.abs(origin[0] - mounts[index][0]) < 1e-9
+      && Math.abs(origin[2] - mounts[index][2]) < 1e-9
+      && origin[1] >= mounts[index][1]
     ));
   checks.push({
     id: "motor-roots",
@@ -382,7 +432,7 @@ export function buildViewerPlacementAudit(frame = null, parts = {}) {
   const propellerOrigins = motorsAligned && parts.propeller
     ? getPropellerOriginsMm(frame, parts.motor, parts.propeller)
     : [];
-  const motorHeight = getFallbackDimensionsMm("motor", parts.motor || {})[1];
+  const motorHeight = getMotorSeatHeightMm(parts.motor || {});
   const propellersAligned = propellerOrigins.length === mountCount
     && propellerOrigins.length > 0
     && propellerOrigins.every((origin, index) => (
